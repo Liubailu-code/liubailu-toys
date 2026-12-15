@@ -1,0 +1,3054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>鹈鹕骑车漫游贵阳 · Pelican Cycling in Guiyang</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101828;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
+    }
+
+    /* Top-right landmark nameplate */
+    .landmark-card {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      padding: 12px 18px 12px 14px;
+      border-radius: 14px;
+      background: rgba(18, 24, 36, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      color: #fff;
+      z-index: 20;
+      transition: background 0.5s ease, border-color 0.5s ease, transform 0.35s ease;
+      pointer-events: auto;
+    }
+
+    .landmark-card.day-theme {
+      background: rgba(255, 252, 246, 0.76);
+      border-color: rgba(130, 96, 52, 0.22);
+      color: #1f2937;
+      box-shadow: 0 10px 28px rgba(32, 48, 66, 0.14);
+    }
+
+    .seal-badge {
+      width: 30px;
+      min-height: 54px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #c93b2b 0%, #a5281c 100%);
+      color: #fff6e8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 200, 0.35);
+      flex-shrink: 0;
+    }
+
+    .landmark-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 158px;
+    }
+
+    .landmark-kicker {
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      opacity: 0.72;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .landmark-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      line-height: 1.25;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .landmark-title.switching {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .landmark-sub {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 2px;
+      letter-spacing: 0.6px;
+      transition: opacity 0.28s ease;
+    }
+
+    .landmark-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .landmark-dot {
+      width: 18px;
+      height: 5px;
+      border-radius: 999px;
+      border: none;
+      background: currentColor;
+      opacity: 0.25;
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.25s ease, width 0.25s ease, background 0.25s ease;
+    }
+
+    .landmark-dot:hover {
+      opacity: 0.55;
+    }
+
+    .landmark-dot.active {
+      width: 28px;
+      opacity: 0.95;
+      background: #d97706;
+    }
+
+    .landmark-card:not(.day-theme) .landmark-dot.active {
+      background: #fbbf24;
+    }
+
+    /* Top-left control panel */
+    .controls {
+      position: fixed;
+      top: 22px;
+      left: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(18, 24, 36, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      transition: transform 0.16s ease, background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .ctrl-btn.day-theme {
+      background: rgba(255, 252, 246, 0.78);
+      border-color: rgba(130, 96, 52, 0.2);
+      color: #1f2937;
+    }
+
+    .ctrl-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .ctrl-btn .dot-ind {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+    }
+
+    .ctrl-btn.rain-on .dot-ind {
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+
+    /* Bottom hint pill */
+    .hint-pill {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.8s ease;
+      white-space: nowrap;
+    }
+
+    .hint-pill.faded {
+      opacity: 0.42;
+    }
+
+    @media (max-width: 640px) {
+      .landmark-card {
+        top: 12px;
+        right: 12px;
+        padding: 9px 12px 9px 10px;
+      }
+      .landmark-title {
+        font-size: 17px;
+      }
+      .landmark-body {
+        min-width: 124px;
+      }
+      .controls {
+        top: 12px;
+        left: 12px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="鹈鹕骑车漫游贵阳 2D 视差交互动画"></canvas>
+
+  <div class="controls" id="controlsBar">
+    <button class="ctrl-btn" id="timeBtn" type="button" title="一键切换清晨 / 午后 / 黄昏 / 夜景">
+      <span id="timeIcon">🌅</span>
+      <span id="timeLabel">清晨</span>
+    </button>
+    <button class="ctrl-btn" id="weatherBtn" type="button" title="一键切换晴朗 / 贵阳微雨">
+      <span class="dot-ind"></span>
+      <span id="weatherLabel">晴朗</span>
+    </button>
+    <button class="ctrl-btn" id="soundBtn" type="button" title="开关车铃音效">
+      <span id="soundIcon">🔔</span>
+      <span id="soundLabel">音效开</span>
+    </button>
+  </div>
+
+  <div class="landmark-card" id="landmarkCard">
+    <div class="seal-badge">
+      <span>爽</span>
+      <span>筑</span>
+    </div>
+    <div class="landmark-body">
+      <div class="landmark-kicker">
+        <span>贵阳漫游 · 当前景点</span>
+        <span id="speedBadge">18 km/h</span>
+      </div>
+      <div class="landmark-title" id="landmarkTitle">甲秀楼 · 浮玉桥</div>
+      <div class="landmark-sub" id="landmarkSub">南明河畔 · 三层飞檐碧波映</div>
+      <div class="landmark-dots" id="landmarkDots" aria-label="景点导航">
+        <button class="landmark-dot active" data-index="0" title="甲秀楼与浮玉桥"></button>
+        <button class="landmark-dot" data-index="1" title="黔灵山公园"></button>
+        <button class="landmark-dot" data-index="2" title="青岩古镇"></button>
+        <button class="landmark-dot" data-index="3" title="花果园白宫"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-pill" id="hintPill">点击画面或按空格键：鸣铃加速 · 点击右上角进度条可直达景点</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+
+      // UI references
+      const timeBtn = document.getElementById('timeBtn');
+      const timeIcon = document.getElementById('timeIcon');
+      const timeLabel = document.getElementById('timeLabel');
+      const weatherBtn = document.getElementById('weatherBtn');
+      const weatherLabel = document.getElementById('weatherLabel');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      const landmarkCard = document.getElementById('landmarkCard');
+      const landmarkTitle = document.getElementById('landmarkTitle');
+      const landmarkSub = document.getElementById('landmarkSub');
+      const speedBadge = document.getElementById('speedBadge');
+      const hintPill = document.getElementById('hintPill');
+      const dotButtons = Array.from(document.querySelectorAll('.landmark-dot'));
+
+      // ============================================================
+      // Logical Coordinate System (Full-Bleed Responsive)
+      // ============================================================
+      const LH = 720; // Fixed logical height
+      let LW = 1280;  // Dynamic logical width
+      let dpr = 1;
+      let viewScale = 1;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+        viewScale = vh / LH;
+        LW = vw / viewScale;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // ============================================================
+      // Math & Color Helpers
+      // ============================================================
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      function lerpRGB(c1, c2, t) {
+        return [
+          Math.round(lerp(c1[0], c2[0], t)),
+          Math.round(lerp(c1[1], c2[1], t)),
+          Math.round(lerp(c1[2], c2[2], t))
+        ];
+      }
+
+      function rgb(c, a = 1) {
+        return a >= 0.999
+          ? `rgb(${c[0]},${c[1]},${c[2]})`
+          : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+      }
+
+      // Deterministic pseudo-random helper for scenery
+      function hash(n) {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      // ============================================================
+      // Time-of-Day Palettes: 0=清晨, 1=午后, 2=黄昏, 3=夜景
+      // ============================================================
+      const TIME_META = [
+        { name: '清晨', icon: '🌅', isDay: true },
+        { name: '午后', icon: '☀️', isDay: true },
+        { name: '黄昏', icon: '🌇', isDay: false },
+        { name: '夜景', icon: '🌙', isDay: false }
+      ];
+
+      const PALETTES = [
+        // 0: 清晨 (Misty Peach & Cyan Dawn)
+        {
+          skyTop: [78, 122, 168],
+          skyMid: [158, 189, 212],
+          skyHor: [248, 213, 178],
+          mist: [238, 232, 224],
+          mtnFar: [120, 148, 172],
+          mtnMid: [88, 122, 138],
+          mtnNear: [58, 96, 102],
+          waterTop: [130, 168, 188],
+          waterBot: [74, 118, 136],
+          roadTop: [96, 104, 114],
+          roadBot: [64, 72, 82],
+          grass: [72, 116, 86],
+          sunColor: [255, 226, 168],
+          ambientWarm: 0.35,
+          nightFactor: 0.12,
+          lampGlow: 0.25
+        },
+        // 1: 午后 (Clear Highland Guiyang Afternoon)
+        {
+          skyTop: [54, 132, 206],
+          skyMid: [124, 188, 232],
+          skyHor: [216, 238, 246],
+          mist: [224, 240, 246],
+          mtnFar: [110, 152, 178],
+          mtnMid: [78, 126, 132],
+          mtnNear: [54, 104, 86],
+          waterTop: [92, 166, 198],
+          waterBot: [48, 116, 144],
+          roadTop: [108, 114, 120],
+          roadBot: [74, 80, 88],
+          grass: [76, 134, 82],
+          sunColor: [255, 250, 224],
+          ambientWarm: 0.15,
+          nightFactor: 0.0,
+          lampGlow: 0.0
+        },
+        // 2: 黄昏 (Warm Amber & Rose Dusk)
+        {
+          skyTop: [52, 46, 94],
+          skyMid: [168, 86, 108],
+          skyHor: [252, 164, 96],
+          mist: [236, 156, 120],
+          mtnFar: [104, 72, 102],
+          mtnMid: [76, 54, 82],
+          mtnNear: [48, 44, 62],
+          waterTop: [158, 96, 104],
+          waterBot: [62, 48, 76],
+          roadTop: [82, 74, 84],
+          roadBot: [48, 44, 56],
+          grass: [58, 74, 58],
+          sunColor: [255, 142, 74],
+          ambientWarm: 0.78,
+          nightFactor: 0.45,
+          lampGlow: 0.78
+        },
+        // 3: 夜景 (Deep Blue & Golden Lights Guiyang Night)
+        {
+          skyTop: [10, 18, 38],
+          skyMid: [20, 34, 64],
+          skyHor: [42, 58, 92],
+          mist: [54, 74, 110],
+          mtnFar: [28, 42, 68],
+          mtnMid: [20, 32, 54],
+          mtnNear: [14, 24, 40],
+          waterTop: [22, 38, 66],
+          waterBot: [10, 18, 36],
+          roadTop: [46, 52, 66],
+          roadBot: [26, 32, 44],
+          grass: [22, 40, 42],
+          sunColor: [235, 244, 255],
+          ambientWarm: 0.08,
+          nightFactor: 1.0,
+          lampGlow: 1.0
+        }
+      ];
+
+      function samplePalette(phase, rainMix) {
+        const p = ((phase % 4) + 4) % 4;
+        const i0 = Math.floor(p);
+        const i1 = (i0 + 1) % 4;
+        const f = smoothstep(0, 1, p - i0);
+        const a = PALETTES[i0];
+        const b = PALETTES[i1];
+
+        // Desaturate/cool slightly for Guiyang misty rain
+        const rainSky = [132, 148, 162];
+        const rainDark = [36, 46, 62];
+        const nf = lerp(a.nightFactor, b.nightFactor, f);
+        const rainTint = lerpRGB(rainSky, rainDark, nf);
+
+        const mixRain = (c, strength) => lerpRGB(c, rainTint, rainMix * strength);
+
+        return {
+          skyTop: mixRain(lerpRGB(a.skyTop, b.skyTop, f), 0.42),
+          skyMid: mixRain(lerpRGB(a.skyMid, b.skyMid, f), 0.48),
+          skyHor: mixRain(lerpRGB(a.skyHor, b.skyHor, f), 0.45),
+          mist: mixRain(lerpRGB(a.mist, b.mist, f), 0.42),
+          mtnFar: mixRain(lerpRGB(a.mtnFar, b.mtnFar, f), 0.35),
+          mtnMid: mixRain(lerpRGB(a.mtnMid, b.mtnMid, f), 0.32),
+          mtnNear: mixRain(lerpRGB(a.mtnNear, b.mtnNear, f), 0.25),
+          waterTop: mixRain(lerpRGB(a.waterTop, b.waterTop, f), 0.35),
+          waterBot: mixRain(lerpRGB(a.waterBot, b.waterBot, f), 0.3),
+          roadTop: lerpRGB(lerpRGB(a.roadTop, b.roadTop, f), [34, 42, 52], rainMix * 0.38),
+          roadBot: lerpRGB(lerpRGB(a.roadBot, b.roadBot, f), [22, 28, 38], rainMix * 0.4),
+          grass: mixRain(lerpRGB(a.grass, b.grass, f), 0.2),
+          sunColor: lerpRGB(a.sunColor, b.sunColor, f),
+          ambientWarm: lerp(a.ambientWarm, b.ambientWarm, f) * (1 - rainMix * 0.5),
+          nightFactor: nf,
+          lampGlow: Math.min(1, lerp(a.lampGlow, b.lampGlow, f) + rainMix * 0.16)
+        };
+      }
+
+      // ============================================================
+      // Landmarks Configuration (Midground Layer, p = 0.56)
+      // ============================================================
+      const MID_PARALLAX = 0.56;
+      const LOOP_LEN = 6400; // Midground loop length in midground pixels
+
+      const LANDMARKS = [
+        {
+          id: 'jiaxiu',
+          centerX: 900,
+          title: '甲秀楼 · 浮玉桥',
+          sub: '南明河畔 · 三层飞檐碧波映',
+          quips: [
+            '叮铃！甲秀楼的飞檐真俊呐！',
+            '咯嘎！南明河的风好安逸~',
+            '叮铃铃~ 浮玉桥下碧波晃！'
+          ]
+        },
+        {
+          id: 'qianling',
+          centerX: 2500,
+          title: '黔灵山公园',
+          sub: '翠嶂清风 · 栏杆猕猴探头望',
+          quips: [
+            '叮铃！小猕猴别抢我喉囊里的鱼！',
+            '咯嘎！黔灵山的空气真清新~',
+            '叮铃铃~ 猴哥早安呀！'
+          ]
+        },
+        {
+          id: 'qingyan',
+          centerX: 4100,
+          title: '青岩古镇',
+          sub: '青石城垣 · 牌坊红灯映古巷',
+          quips: [
+            '叮铃！青岩的玫瑰糖和状元蹄好香！',
+            '咯嘎！六百年青石城墙真气派~',
+            '叮铃铃~ 古镇灯笼晃悠悠！'
+          ]
+        },
+        {
+          id: 'huaguoyuan',
+          centerX: 5700,
+          title: '花果园 · 白宫',
+          sub: '山城灯海 · 暖金宫影落碧湖',
+          quips: [
+            '叮铃！花果园白宫亮得像童话！',
+            '咯嘎！湖面上的金光太绝啦~',
+            '叮铃铃~ 爽爽贵阳夜色美！'
+          ]
+        }
+      ];
+
+      // ============================================================
+      // Web Audio Synthesizer (Bicycle Bell + Gentle Pelican Honk)
+      // ============================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function playBellAndHonk() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+
+          // Classic metallic dual-strike bicycle bell ("Ding-ding!")
+          [0, 0.13].forEach((offset, idx) => {
+            const t = now + offset;
+            const freqs = [2280, 3410, 5120];
+            freqs.forEach((f, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f * (idx === 1 ? 1.02 : 1), t);
+              const peak = (i === 0 ? 0.11 : i === 1 ? 0.055 : 0.025);
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65 - i * 0.14);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(t);
+              osc.stop(t + 0.7);
+            });
+          });
+
+          // Playful soft pelican low-mid honk ("kwaa!")
+          const ht = now + 0.06;
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(245, ht);
+          osc.frequency.exponentialRampToValueAtTime(320, ht + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(210, ht + 0.24);
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(680, ht);
+          filter.Q.setValueAtTime(2.4, ht);
+          gain.gain.setValueAtTime(0.0001, ht);
+          gain.gain.exponentialRampToValueAtTime(0.08, ht + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ht + 0.28);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(ht);
+          osc.stop(ht + 0.3);
+        } catch (_) {
+          // Ignore audio errors gracefully
+        }
+      }
+
+      // ============================================================
+      // World & Physics State
+      // ============================================================
+      const ROAD_Y = 588;         // Road top surface Y (ground contact for bike tires)
+      const WHEEL_R = 46;         // Bicycle wheel radius in logical px
+      const BASE_SPEED = 185;     // px/sec road cruising speed
+      const BOOST_SPEED = 365;    // px/sec peak boosted speed
+
+      const state = {
+        elapsed: 0,
+        worldX: (900 - 420) / MID_PARALLAX, // Start right as Jiaxiu Pavilion glides into view
+        speed: BASE_SPEED,
+        boostTimer: 0,
+        bellTimer: 0,
+        wheelAngle: 0,
+        crankAngle: 0.4,
+        // Time-of-day: 0=清晨, 1=午后, 2=黄昏, 3=夜景
+        timePhase: 0.15,
+        timeTarget: null, // Non-null while user-triggered smooth transition runs
+        // Weather: 0=晴朗, 1=贵阳微雨
+        rainTarget: 0,
+        rainMix: 0,
+        // Pelican throat pouch damped spring physics
+        pouchDisp: 0,
+        pouchVel: 0,
+        prevBobY: 0,
+        mouthOpen: 0,
+        blinkTimer: 2.5,
+        isBlinking: false,
+        // Speech bubble
+        bubbleText: '',
+        bubbleTimer: 0,
+        // Monkey excitement when bell rings near Qianling Park
+        monkeyExcite: 0,
+        // Camera jump (when user clicks landmark dots)
+        worldJumpVel: 0,
+        activeLandmarkIdx: 0,
+        hasInteracted: false
+      };
+
+      // ============================================================
+      // Particles: Clouds, Stars, Ginkgo Leaves, Rain, Puddles, Splashes
+      // ============================================================
+      const stars = Array.from({ length: 85 }, (_, i) => ({
+        x: hash(i * 3.1 + 1),
+        y: hash(i * 7.3 + 2) * 0.46,
+        r: 0.7 + hash(i * 11.7) * 1.5,
+        twinkleOffset: hash(i * 17.9) * Math.PI * 2,
+        twinkleSpeed: 1.4 + hash(i * 5.2) * 2.2
+      }));
+
+      const clouds = Array.from({ length: 9 }, (_, i) => ({
+        x: i * 310 + hash(i * 9.1) * 180,
+        y: 68 + hash(i * 4.3) * 155,
+        scale: 0.65 + hash(i * 13.7) * 0.9,
+        speed: 8 + hash(i * 2.9) * 10
+      }));
+
+      const ginkgoLeaves = Array.from({ length: 24 }, (_, i) => ({
+        x: hash(i * 19.3) * 1800,
+        y: hash(i * 23.7) * 620,
+        vx: -35 - hash(i * 5.1) * 45,
+        vy: 18 + hash(i * 8.9) * 24,
+        rot: hash(i * 12.1) * Math.PI * 2,
+        rotSpeed: (hash(i * 14.3) - 0.5) * 2.6,
+        swayPhase: hash(i * 31.7) * Math.PI * 2,
+        size: 7 + hash(i * 41.3) * 6,
+        depth: i % 3 === 0 ? 1.35 : 0.95 // Foreground vs mid-foreground
+      }));
+
+      const rainDrops = Array.from({ length: 150 }, (_, i) => ({
+        x: hash(i * 6.7) * 2000,
+        y: hash(i * 11.3) * LH,
+        len: 14 + hash(i * 15.1) * 22,
+        speed: 620 + hash(i * 29.3) * 340,
+        layer: i % 3 // 0=far, 1=mid, 2=near
+      }));
+
+      const puddles = Array.from({ length: 10 }, (_, i) => ({
+        x: i * 420 + 120 + hash(i * 17.3) * 180,
+        y: ROAD_Y + 18 + hash(i * 21.1) * 44,
+        rx: 56 + hash(i * 33.7) * 66,
+        ry: 8 + hash(i * 47.9) * 7
+      }));
+      const PUDDLE_LOOP = 4200;
+
+      const rainRipples = Array.from({ length: 18 }, (_, i) => ({
+        puddleIdx: i % puddles.length,
+        ox: (hash(i * 53.1) - 0.5) * 1.3,
+        oy: (hash(i * 61.7) - 0.5) * 1.1,
+        t: hash(i * 71.3)
+      }));
+
+      const tireSplashes = [];
+      const bellWaves = [];
+
+      // ============================================================
+      // Interactions
+      // ============================================================
+      function triggerBellAndBoost() {
+        state.boostTimer = 1.65;
+        state.bellTimer = 0.95;
+        state.pouchVel += 260; // Elastic bounce on the pelican's throat pouch!
+        state.monkeyExcite = 1.4;
+
+        // Pick a context-aware Guiyang quip for the current landmark
+        const lm = LANDMARKS[state.activeLandmarkIdx];
+        const quip = lm.quips[Math.floor(Math.random() * lm.quips.length)];
+        state.bubbleText = quip;
+        state.bubbleTimer = 2.6;
+
+        bellWaves.push({ t: 0 }, { t: -0.14 });
+        playBellAndHonk();
+
+        if (!state.hasInteracted) {
+          state.hasInteracted = true;
+          hintPill.classList.add('faded');
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        triggerBellAndBoost();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          triggerBellAndBoost();
+        }
+      });
+
+      timeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const currentStage = Math.floor((((state.timeTarget ?? state.timePhase) % 4) + 4) % 4);
+        const nextStage = (currentStage + 1) % 4;
+        // Advance forward smoothly (even across 3 -> 4 wrap)
+        const base = state.timePhase;
+        let delta = nextStage - (((base % 4) + 4) % 4);
+        if (delta <= 0.05) delta += 4;
+        state.timeTarget = base + delta;
+        updateTimeUI(nextStage);
+      });
+
+      weatherBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.rainTarget = state.rainTarget > 0.5 ? 0 : 1;
+        weatherLabel.textContent = state.rainTarget ? '贵阳微雨' : '晴朗';
+        weatherBtn.classList.toggle('rain-on', Boolean(state.rainTarget));
+      });
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔔' : '🔕';
+        soundLabel.textContent = soundEnabled ? '音效开' : '已静音';
+      });
+
+      dotButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.index);
+          const lm = LANDMARKS[idx];
+          // Smoothly bring chosen landmark into the center-right scenic frame
+          const targetMidX = lm.centerX - LW * 0.52;
+          const currentMidX = state.worldX * MID_PARALLAX;
+          let diff = ((targetMidX - currentMidX) % LOOP_LEN + LOOP_LEN) % LOOP_LEN;
+          if (diff > LOOP_LEN * 0.5) diff -= LOOP_LEN;
+          state.worldX += diff / MID_PARALLAX;
+          // If clicking Huaguoyuan and it's midday, softly nudge mood? Keep user's time choice respected!
+          setActiveLandmark(idx);
+        });
+      });
+
+      let lastDisplayedStage = -1;
+      function updateTimeUI(stageIdx) {
+        if (stageIdx === lastDisplayedStage) return;
+        lastDisplayedStage = stageIdx;
+        const meta = TIME_META[stageIdx];
+        timeIcon.textContent = meta.icon;
+        timeLabel.textContent = meta.name;
+        const isDay = meta.isDay;
+        landmarkCard.classList.toggle('day-theme', isDay);
+        [timeBtn, weatherBtn, soundBtn].forEach((b) => b.classList.toggle('day-theme', isDay));
+      }
+
+      function setActiveLandmark(idx) {
+        if (idx === state.activeLandmarkIdx) return;
+        state.activeLandmarkIdx = idx;
+        const lm = LANDMARKS[idx];
+        landmarkTitle.classList.add('switching');
+        setTimeout(() => {
+          landmarkTitle.textContent = lm.title;
+          landmarkSub.textContent = lm.sub;
+          landmarkTitle.classList.remove('switching');
+        }, 160);
+        dotButtons.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+
+      // ============================================================
+      // Update Simulation Step
+      // ============================================================
+      function update(dt) {
+        state.elapsed += dt;
+
+        // 1. Time-of-day smooth progression
+        if (state.timeTarget !== null) {
+          const diff = state.timeTarget - state.timePhase;
+          if (Math.abs(diff) < 0.01) {
+            state.timePhase = state.timeTarget % 4;
+            state.timeTarget = null;
+          } else {
+            state.timePhase += diff * Math.min(1, dt * 4.2);
+          }
+        } else {
+          // Gentle automatic cycle: full 4-stage day/night loop ~76 seconds
+          state.timePhase = (state.timePhase + dt * (4 / 76)) % 4;
+        }
+        const stageIdx = Math.floor((((state.timePhase + 0.35) % 4) + 4) % 4);
+        updateTimeUI(stageIdx);
+
+        // 2. Weather smooth transition
+        state.rainMix += (state.rainTarget - state.rainMix) * Math.min(1, dt * 2.8);
+
+        // 3. Speed & Boost physics
+        if (state.boostTimer > 0) {
+          state.boostTimer = Math.max(0, state.boostTimer - dt);
+        }
+        if (state.bellTimer > 0) {
+          state.bellTimer = Math.max(0, state.bellTimer - dt);
+        }
+        if (state.bubbleTimer > 0) {
+          state.bubbleTimer = Math.max(0, state.bubbleTimer - dt);
+        }
+        if (state.monkeyExcite > 0) {
+          state.monkeyExcite = Math.max(0, state.monkeyExcite - dt);
+        }
+
+        const boostEase = smoothstep(0, 0.35, state.boostTimer) * (0.4 + 0.6 * smoothstep(0, 1.4, state.boostTimer));
+        const targetSpeed = lerp(BASE_SPEED, BOOST_SPEED, boostEase);
+        state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 5.5);
+
+        const ds = state.speed * dt;
+        state.worldX += ds;
+
+        // Exact no-slip wheel rotation and mechanically coupled crank cadence
+        const dWheel = ds / WHEEL_R;
+        state.wheelAngle += dWheel;
+        state.crankAngle += dWheel * 0.72; // 1.39 wheel turns per crank turn
+
+        // Speedometer readout
+        const kmh = Math.round(state.speed * 0.098);
+        speedBadge.textContent = `${kmh} km/h`;
+
+        // 4. Pelican body bob & throat pouch spring-damper physics
+        const bobY = Math.sin(state.crankAngle * 2) * 2.8;
+        const bobVel = (bobY - state.prevBobY) / Math.max(dt, 0.001);
+        state.prevBobY = bobY;
+
+        // Damped harmonic oscillator for soft elastic throat pouch jiggle
+        const springK = 135;
+        const damping = 7.8;
+        const drive = -bobVel * 4.2 + Math.sin(state.elapsed * 9) * (state.boostTimer > 0 ? 18 : 3);
+        const acc = -springK * state.pouchDisp - damping * state.pouchVel + drive;
+        state.pouchVel += acc * dt;
+        state.pouchDisp = clamp(state.pouchDisp + state.pouchVel * dt, -10, 12);
+
+        // Mouth opening animation during bell honk
+        const targetMouth = state.bellTimer > 0.35 ? 1 : 0;
+        state.mouthOpen += (targetMouth - state.mouthOpen) * Math.min(1, dt * 12);
+
+        // Eye blink
+        state.blinkTimer -= dt;
+        if (state.blinkTimer <= 0) {
+          state.isBlinking = !state.isBlinking;
+          state.blinkTimer = state.isBlinking ? 0.13 : (2.2 + Math.random() * 3.0);
+        }
+
+        // 5. Detect current landmark passing through center of viewport
+        const viewMidX = ((state.worldX * MID_PARALLAX + LW * 0.52) % LOOP_LEN + LOOP_LEN) % LOOP_LEN;
+        let closestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < LANDMARKS.length; i++) {
+          let d = Math.abs(viewMidX - LANDMARKS[i].centerX);
+          d = Math.min(d, LOOP_LEN - d);
+          if (d < bestDist) {
+            bestDist = d;
+            closestIdx = i;
+          }
+        }
+        setActiveLandmark(closestIdx);
+
+        // 6. Update clouds
+        for (const c of clouds) {
+          c.x -= (c.speed + state.speed * 0.025) * dt;
+          if (c.x < -340) c.x = LW + 320;
+        }
+
+        // 7. Update ginkgo leaves
+        for (const lf of ginkgoLeaves) {
+          const speedMult = lf.depth;
+          lf.x += (lf.vx - state.speed * 0.55 * speedMult) * dt;
+          lf.y += (lf.vy + Math.sin(state.elapsed * 2.5 + lf.swayPhase) * 14) * dt;
+          lf.rot += lf.rotSpeed * dt;
+          if (lf.x < -60 || lf.y > LH + 40) {
+            lf.x = LW + 40 + Math.random() * 360;
+            lf.y = -30 + Math.random() * 260;
+          }
+        }
+
+        // 8. Update rain drops & ripples
+        if (state.rainMix > 0.01) {
+          for (const drop of rainDrops) {
+            const wind = -140 - state.speed * (0.28 + drop.layer * 0.18);
+            drop.x += wind * dt;
+            drop.y += drop.speed * dt;
+            if (drop.y > LH + 30) {
+              drop.y = -30 - Math.random() * 90;
+              drop.x = Math.random() * (LW + 420);
+            }
+            if (drop.x < -80) {
+              drop.x = LW + Math.random() * 240;
+            }
+          }
+          for (const rp of rainRipples) {
+            rp.t += dt * 1.35;
+            if (rp.t >= 1) {
+              rp.t = 0;
+              rp.ox = (Math.random() - 0.5) * 1.4;
+              rp.oy = (Math.random() - 0.5) * 1.1;
+            }
+          }
+        }
+
+        // 9. Tire water spray in rain
+        const bikeScreenX = getBikeScreenX();
+        if (state.rainMix > 0.18 && Math.random() < state.rainMix * 0.65) {
+          tireSplashes.push({
+            x: bikeScreenX - 66,
+            y: ROAD_Y - 2,
+            vx: -state.speed * 0.48 - Math.random() * 75,
+            vy: -40 - Math.random() * 70,
+            life: 1
+          });
+        }
+        for (let i = tireSplashes.length - 1; i >= 0; i--) {
+          const sp = tireSplashes[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 320 * dt;
+          sp.life -= dt * 2.6;
+          if (sp.life <= 0) tireSplashes.splice(i, 1);
+        }
+
+        // 10. Bell waves
+        for (let i = bellWaves.length - 1; i >= 0; i--) {
+          bellWaves[i].t += dt * 2.1;
+          if (bellWaves[i].t > 1) bellWaves.splice(i, 1);
+        }
+      }
+
+      function getBikeScreenX() {
+        return clamp(LW * 0.3, 210, 420);
+      }
+
+      // ============================================================
+      // Layer 0: Sky, Sun/Moon, Stars, Clouds
+      // ============================================================
+      function drawSky(pal) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, ROAD_Y);
+        skyGrad.addColorStop(0, rgb(pal.skyTop));
+        skyGrad.addColorStop(0.58, rgb(pal.skyMid));
+        skyGrad.addColorStop(1, rgb(pal.skyHor));
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, LW, ROAD_Y + 20);
+
+        // Stars at dusk/night
+        const starAlpha = smoothstep(0.35, 0.9, pal.nightFactor) * (1 - state.rainMix * 0.78);
+        if (starAlpha > 0.01) {
+          for (const s of stars) {
+            const tw = 0.45 + 0.55 * Math.sin(state.elapsed * s.twinkleSpeed + s.twinkleOffset);
+            ctx.fillStyle = `rgba(255, 250, 232, ${(starAlpha * tw).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x * LW, s.y * ROAD_Y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Celestial body (Sun during 0..2.3, Crescent Moon during 2.5..3.9)
+        const p = ((state.timePhase % 4) + 4) % 4;
+        const clearFactor = 1 - state.rainMix * 0.75;
+        if (p < 2.45 && clearFactor > 0.05) {
+          // Sun arc
+          const sunT = clamp(p / 2.35, 0, 1);
+          const sunX = lerp(LW * 0.82, LW * 0.18, sunT);
+          const sunY = 270 - Math.sin(sunT * Math.PI) * 185;
+          const glowR = lerp(120, 185, pal.ambientWarm);
+          const g = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, glowR);
+          g.addColorStop(0, rgb(pal.sunColor, 0.88 * clearFactor));
+          g.addColorStop(0.35, rgb(pal.sunColor, 0.3 * clearFactor));
+          g.addColorStop(1, rgb(pal.sunColor, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = rgb(pal.sunColor, 0.95 * clearFactor);
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (p > 2.25 && clearFactor > 0.05) {
+          const moonAlpha = smoothstep(2.3, 2.8, p) * (1 - smoothstep(3.75, 4.0, p)) * clearFactor;
+          const moonT = clamp((p - 2.3) / 1.7, 0, 1);
+          const mx = lerp(LW * 0.78, LW * 0.28, moonT);
+          const my = 155 - Math.sin(moonT * Math.PI) * 62;
+          const mg = ctx.createRadialGradient(mx, my, 6, mx, my, 95);
+          mg.addColorStop(0, `rgba(232, 242, 255, ${(0.45 * moonAlpha).toFixed(3)})`);
+          mg.addColorStop(1, 'rgba(232, 242, 255, 0)');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(mx, my, 95, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Moon disc with crescent shadow
+          ctx.save();
+          ctx.globalAlpha = moonAlpha;
+          ctx.fillStyle = '#f5f7ff';
+          ctx.beginPath();
+          ctx.arc(mx, my, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = rgb(pal.skyTop);
+          ctx.beginPath();
+          ctx.arc(mx + 8, my - 5, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Soft drifting clouds
+        const cloudColor = lerpRGB([255, 252, 248], [62, 78, 108], pal.nightFactor);
+        const cloudRainTint = lerpRGB(cloudColor, [120, 134, 148], state.rainMix * 0.55);
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.fillStyle = rgb(cloudRainTint, lerp(0.55, 0.24, pal.nightFactor) + state.rainMix * 0.16);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 74, 22, 0, 0, Math.PI * 2);
+          ctx.ellipse(-42, 6, 46, 17, 0, 0, Math.PI * 2);
+          ctx.ellipse(48, 5, 52, 18, 0, 0, Math.PI * 2);
+          ctx.ellipse(-12, -12, 38, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // Layer 1: Far Karst Mountains (喀斯特峰丛) + Mist Ribbons
+      // ============================================================
+      function karstProfile(wx, seed, baseH, amp) {
+        // Authentic Guizhou cone-peak karst silhouette: rounded bell-like conical hills
+        const s1 = Math.sin(wx * 0.0024 + seed);
+        const s2 = Math.sin(wx * 0.0051 + seed * 1.9);
+        const s3 = Math.sin(wx * 0.0097 + seed * 3.3);
+        const ridge = Math.pow((s1 * 0.5 + 0.5), 1.35) * 0.58
+          + Math.pow((s2 * 0.5 + 0.5), 1.65) * 0.3
+          + Math.pow((s3 * 0.5 + 0.5), 1.5) * 0.18;
+        return baseH - ridge * amp;
+      }
+
+      function drawKarstMountains(pal) {
+        const layers = [
+          { p: 0.07, seed: 1.2, baseH: 430, amp: 205, color: pal.mtnFar, mistAlpha: 0.55 },
+          { p: 0.14, seed: 4.7, baseH: 460, amp: 175, color: pal.mtnMid, mistAlpha: 0.46 },
+          { p: 0.23, seed: 8.4, baseH: 492, amp: 138, color: pal.mtnNear, mistAlpha: 0.34 }
+        ];
+
+        for (const l of layers) {
+          const offset = state.worldX * l.p;
+          ctx.beginPath();
+          ctx.moveTo(0, ROAD_Y);
+          const step = 10;
+          for (let sx = 0; sx <= LW + step; sx += step) {
+            const y = karstProfile(sx + offset, l.seed, l.baseH, l.amp);
+            ctx.lineTo(sx, y);
+          }
+          ctx.lineTo(LW, ROAD_Y);
+          ctx.closePath();
+
+          const g = ctx.createLinearGradient(0, l.baseH - l.amp, 0, l.baseH + 40);
+          g.addColorStop(0, rgb(l.color, 0.96));
+          g.addColorStop(1, rgb(lerpRGB(l.color, pal.mist, 0.58), 0.98));
+          ctx.fillStyle = g;
+          ctx.fill();
+
+          // Valley mist band between karst layers
+          const mistH = 92 + state.rainMix * 36;
+          const mistY = l.baseH - 42;
+          const mg = ctx.createLinearGradient(0, mistY, 0, mistY + mistH);
+          const ma = clamp(l.mistAlpha + state.rainMix * 0.18, 0, 0.8);
+          mg.addColorStop(0, rgb(pal.mist, 0));
+          mg.addColorStop(0.55, rgb(pal.mist, ma));
+          mg.addColorStop(1, rgb(pal.mist, 0));
+          ctx.fillStyle = mg;
+          ctx.fillRect(0, mistY, LW, mistH);
+        }
+      }
+
+      // ============================================================
+      // Layer 3: Midground Guiyang Landmarks
+      // ============================================================
+      function drawMidgroundLandmarks(pal) {
+        const midScroll = state.worldX * MID_PARALLAX;
+
+        // Continuous gentle green hillside / embankment behind the road
+        ctx.fillStyle = rgb(lerpRGB(pal.grass, pal.mtnNear, 0.45));
+        ctx.fillRect(0, 480, LW, ROAD_Y - 480);
+
+        // Draw each landmark seamlessly across wrap boundaries
+        for (const lm of LANDMARKS) {
+          let sx = ((lm.centerX - midScroll) % LOOP_LEN + LOOP_LEN) % LOOP_LEN;
+          if (sx > LOOP_LEN - 1300) sx -= LOOP_LEN;
+          if (sx < -1200 || sx > LW + 1200) continue;
+
+          if (lm.id === 'jiaxiu') drawJiaxiuLandmark(sx, pal);
+          else if (lm.id === 'qianling') drawQianlingLandmark(sx, pal);
+          else if (lm.id === 'qingyan') drawQingyanLandmark(sx, pal);
+          else if (lm.id === 'huaguoyuan') drawHuaguoyuanLandmark(sx, pal);
+        }
+
+        // Transition riverside willow/ginkgo shrubs between landmarks
+        drawTransitionTrees(midScroll, pal);
+      }
+
+      function drawTransitionTrees(midScroll, pal) {
+        // Place small riverside tree clusters in the gaps between landmarks (0, 1700, 3300, 4900)
+        const gaps = [100, 1700, 3300, 4900];
+        for (const gx of gaps) {
+          let sx = ((gx - midScroll) % LOOP_LEN + LOOP_LEN) % LOOP_LEN;
+          if (sx > LOOP_LEN - 900) sx -= LOOP_LEN;
+          if (sx < -500 || sx > LW + 500) continue;
+
+          for (let i = -2; i <= 2; i++) {
+            const tx = sx + i * 74 + Math.sin(i * 3.1) * 14;
+            const th = 72 + (Math.abs(i * 19) % 34);
+            const trunkTop = ROAD_Y - 26 - th * 0.55;
+            ctx.strokeStyle = rgb(lerpRGB([78, 56, 42], [28, 24, 32], pal.nightFactor));
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(tx, ROAD_Y - 12);
+            ctx.lineTo(tx, trunkTop);
+            ctx.stroke();
+
+            // Golden ginkgo or lush green crown
+            const isGinkgo = (i + gx) % 2 === 0;
+            const leafBase = isGinkgo ? [218, 172, 54] : [68, 128, 76];
+            const leafCol = lerpRGB(leafBase, [30, 52, 54], pal.nightFactor * 0.78);
+            ctx.fillStyle = rgb(leafCol, 0.95);
+            ctx.beginPath();
+            ctx.arc(tx, trunkTop - 16, 32, 0, Math.PI * 2);
+            ctx.arc(tx - 22, trunkTop - 2, 24, 0, Math.PI * 2);
+            ctx.arc(tx + 22, trunkTop - 4, 25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // ------------------------------------------------------------
+      // Landmark A: 甲秀楼与浮玉桥 (Jiaxiu Pavilion & Fuyu Bridge)
+      // ------------------------------------------------------------
+      function drawJiaxiuStructure(cx, waterY, pal, isReflection) {
+        const night = pal.nightFactor;
+        const glow = pal.lampGlow;
+
+        // Stone pier (鳌矶石)
+        const stoneCol = lerpRGB([154, 152, 146], [56, 62, 78], night);
+        ctx.fillStyle = rgb(stoneCol);
+        ctx.beginPath();
+        ctx.moveTo(cx - 108, waterY + 2);
+        ctx.lineTo(cx - 94, waterY - 28);
+        ctx.lineTo(cx + 94, waterY - 28);
+        ctx.lineTo(cx + 108, waterY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fuyu Bridge (浮玉桥) multi-arch stone bridge spanning left & right
+        const bridgeCol = lerpRGB([212, 206, 194], [78, 86, 104], night);
+        const bridgeShadow = lerpRGB([136, 132, 124], [38, 44, 62], night);
+        ctx.fillStyle = rgb(bridgeCol);
+        ctx.fillRect(cx - 560, waterY - 38, 1120, 14);
+        // Bridge balusters
+        ctx.fillStyle = rgb(lerpRGB([236, 230, 218], [108, 116, 134], night));
+        ctx.fillRect(cx - 560, waterY - 46, 1120, 4);
+
+        const archXs = [-470, -355, -240, -140, 140, 240, 355, 470];
+        for (const ax of archXs) {
+          const x0 = cx + ax;
+          // Pier
+          ctx.fillStyle = rgb(bridgeShadow);
+          ctx.fillRect(x0 - 56, waterY - 26, 14, 28);
+          // Arch spandrel
+          ctx.fillStyle = rgb(bridgeCol);
+          ctx.beginPath();
+          ctx.moveTo(x0 - 48, waterY - 26);
+          ctx.lineTo(x0 + 48, waterY - 26);
+          ctx.lineTo(x0 + 48, waterY + 2);
+          ctx.arc(x0, waterY + 2, 38, 0, Math.PI, true);
+          ctx.lineTo(x0 - 48, waterY + 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Warm golden bridge arch lighting at dusk/night
+          if (glow > 0.15) {
+            ctx.strokeStyle = `rgba(255, 206, 116, ${(glow * 0.72).toFixed(3)})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(x0, waterY + 2, 37, Math.PI, 0, false);
+            ctx.stroke();
+          }
+        }
+
+        // Pavilion 3-Tier Flying Eaves Architecture (三层飞檐)
+        const tiers = [
+          { y: waterY - 28, h: 48, bodyW: 118, roofW: 174, roofH: 26 },
+          { y: waterY - 94, h: 42, bodyW: 94,  roofW: 148, roofH: 24 },
+          { y: waterY - 152, h: 38, bodyW: 70, roofW: 122, roofH: 30, isTop: true }
+        ];
+
+        const pillarCol = lerpRGB([176, 52, 42], [148, 46, 38], night);
+        const wallCol = lerpRGB([238, 224, 198], [164, 128, 76], night);
+        const roofDark = lerpRGB([46, 78, 76], [24, 42, 52], night);
+        const eaveGold = lerpRGB([224, 184, 108], [255, 208, 108], glow);
+
+        for (let tIdx = 0; tIdx < tiers.length; tIdx++) {
+          const t = tiers[tIdx];
+          const topY = t.y - t.h;
+
+          // Interior warm glow behind wooden lattice windows
+          ctx.fillStyle = glow > 0.2
+            ? rgb(lerpRGB(wallCol, [255, 198, 96], glow * 0.85))
+            : rgb(wallCol);
+          ctx.fillRect(cx - t.bodyW / 2, topY, t.bodyW, t.h);
+
+          // Crimson pillars
+          const cols = tIdx === 0 ? 5 : 4;
+          ctx.fillStyle = rgb(pillarCol);
+          for (let c = 0; c < cols; c++) {
+            const px = cx - t.bodyW / 2 + (t.bodyW / (cols - 1)) * c;
+            ctx.fillRect(px - 3, topY, 6, t.h);
+          }
+
+          // Wooden balcony railing
+          ctx.strokeStyle = rgb(lerpRGB([148, 42, 34], [190, 92, 54], glow * 0.5));
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(cx - t.bodyW / 2 - 4, t.y - 12, t.bodyW + 8, 12);
+
+          // Upturned sweeping flying eaves roof (飞檐翘角)
+          const rw = t.roofW / 2;
+          const ry = topY;
+          ctx.fillStyle = rgb(roofDark);
+          ctx.beginPath();
+          ctx.moveTo(cx - rw - 14, ry - 4); // Left upturned corner
+          ctx.quadraticCurveTo(cx - rw * 0.55, ry + 6, cx - t.bodyW * 0.42, ry - t.roofH);
+          if (t.isTop) {
+            ctx.quadraticCurveTo(cx, ry - t.roofH - 22, cx + t.bodyW * 0.42, ry - t.roofH);
+          } else {
+            ctx.lineTo(cx + t.bodyW * 0.42, ry - t.roofH);
+          }
+          ctx.quadraticCurveTo(cx + rw * 0.55, ry + 6, cx + rw + 14, ry - 4); // Right upturned corner
+          ctx.quadraticCurveTo(cx + rw * 0.72, ry + 11, cx + t.bodyW * 0.54, ry + 8);
+          ctx.lineTo(cx - t.bodyW * 0.54, ry + 8);
+          ctx.quadraticCurveTo(cx - rw * 0.72, ry + 11, cx - rw - 14, ry - 4);
+          ctx.closePath();
+          ctx.fill();
+
+          // Illuminated golden eave outline (night uplighting!)
+          ctx.strokeStyle = rgb(eaveGold, 0.35 + glow * 0.65);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - rw - 12, ry - 2);
+          ctx.quadraticCurveTo(cx - rw * 0.65, ry + 10, cx, ry + 7);
+          ctx.quadraticCurveTo(cx + rw * 0.65, ry + 10, cx + rw + 12, ry - 2);
+          ctx.stroke();
+
+          // Hanging red lanterns under each eave corner
+          for (const side of [-1, 1]) {
+            const lx = cx + side * (rw * 0.88);
+            const ly = ry + 12;
+            if (glow > 0.12) {
+              const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 18);
+              lg.addColorStop(0, `rgba(255, 168, 66, ${(glow * 0.68).toFixed(3)})`);
+              lg.addColorStop(1, 'rgba(255, 120, 40, 0)');
+              ctx.fillStyle = lg;
+              ctx.beginPath();
+              ctx.arc(lx, ly, 18, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = glow > 0.3 ? '#ff5938' : '#c92a2a';
+            ctx.beginPath();
+            ctx.ellipse(lx, ly, 4.5, 6.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Golden roof finial (宝顶)
+        const finialY = waterY - 220;
+        ctx.fillStyle = rgb(lerpRGB([232, 184, 72], [255, 224, 118], glow));
+        ctx.beginPath();
+        ctx.moveTo(cx, finialY - 24);
+        ctx.lineTo(cx - 5, finialY - 4);
+        ctx.lineTo(cx + 5, finialY - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, finialY - 12, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gold vertical plaque "甲秀楼" (skip text in reflection for clean look)
+        if (!isReflection) {
+          ctx.fillStyle = '#2b1912';
+          ctx.fillRect(cx - 10, waterY - 144, 20, 34);
+          ctx.strokeStyle = '#f3c65f';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(cx - 10, waterY - 144, 20, 34);
+          ctx.fillStyle = '#ffe184';
+          ctx.font = 'bold 9px "Songti SC", "SimSun", serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('甲', cx, waterY - 134);
+          ctx.fillText('秀', cx, waterY - 124);
+          ctx.fillText('楼', cx, waterY - 114);
+        }
+      }
+
+      function drawJiaxiuLandmark(cx, pal) {
+        const waterY = 486;
+        const waterH = ROAD_Y - waterY;
+
+        // Nanming River basin
+        const wg = ctx.createLinearGradient(0, waterY, 0, ROAD_Y);
+        wg.addColorStop(0, rgb(pal.waterTop));
+        wg.addColorStop(1, rgb(pal.waterBot));
+        ctx.fillStyle = wg;
+        ctx.fillRect(cx - 650, waterY, 1300, waterH);
+
+        // Ambient night golden halo behind Jiaxiu Pavilion
+        if (pal.lampGlow > 0.2) {
+          const hg = ctx.createRadialGradient(cx, waterY - 95, 18, cx, waterY - 95, 210);
+          hg.addColorStop(0, `rgba(255, 196, 92, ${(pal.lampGlow * 0.26).toFixed(3)})`);
+          hg.addColorStop(1, 'rgba(255, 180, 72, 0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(cx, waterY - 95, 210, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw real Jiaxiu Pavilion + Fuyu Bridge above water
+        drawJiaxiuStructure(cx, waterY, pal, false);
+
+        // Mirrored water reflection clipped to river surface
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx - 640, waterY, 1280, waterH);
+        ctx.clip();
+
+        ctx.translate(0, waterY * 2);
+        ctx.scale(1, -0.44); // Foreshortened vertical water reflection
+        ctx.globalAlpha = 0.34 + pal.lampGlow * 0.16;
+        drawJiaxiuStructure(cx + Math.sin(state.elapsed * 2.2) * 2.5, waterY, pal, true);
+        ctx.restore();
+
+        // Shimmering horizontal Nanming River water ripples
+        for (let i = 0; i < 26; i++) {
+          const rx = cx - 540 + (i * 45) + Math.sin(state.elapsed * 1.8 + i) * 12;
+          const ry = waterY + 8 + ((i * 37) % (waterH - 16));
+          const rw = 26 + (i % 4) * 14;
+          const nearPavilion = Math.abs(rx - cx) < 160;
+          const rippleCol = (nearPavilion && pal.lampGlow > 0.25)
+            ? `rgba(255, 216, 124, ${(0.28 + pal.lampGlow * 0.35).toFixed(3)})`
+            : rgb(pal.mist, 0.24);
+          ctx.fillStyle = rippleCol;
+          ctx.fillRect(rx, ry, rw, 2);
+        }
+
+        // Low riverside stone curb separating river from road
+        ctx.fillStyle = rgb(lerpRGB([164, 160, 152], [58, 66, 80], pal.nightFactor));
+        ctx.fillRect(cx - 650, ROAD_Y - 12, 1300, 12);
+      }
+
+      // ------------------------------------------------------------
+      // Landmark B: 黔灵山公园 (Qianling Mountain Park + Macaques)
+      // ------------------------------------------------------------
+      function drawMacaque(x, y, pose, pal, excite) {
+        const night = pal.nightFactor;
+        const fur = lerpRGB([164, 122, 84], [92, 72, 58], night);
+        const belly = lerpRGB([214, 184, 146], [136, 118, 98], night);
+        const face = lerpRGB([236, 182, 154], [166, 128, 112], night);
+
+        const hop = excite > 0 ? Math.abs(Math.sin(state.elapsed * 14 + pose.phase)) * 6 * Math.min(1, excite) : 0;
+        const bob = Math.sin(state.elapsed * 2.4 + pose.phase) * 1.8 - hop;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale(pose.scale, pose.scale);
+
+        // Curving animated tail
+        const tailWag = Math.sin(state.elapsed * 3.1 + pose.phase) * 9;
+        ctx.strokeStyle = rgb(fur);
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pose.flip * -8, -4);
+        ctx.bezierCurveTo(
+          pose.flip * -24, -12 + tailWag * 0.5,
+          pose.flip * -30, -34 + tailWag,
+          pose.flip * -18, -42 + tailWag
+        );
+        ctx.stroke();
+
+        // Torso (curious crouched macaque posture)
+        ctx.fillStyle = rgb(fur);
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 13, 16, pose.flip * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgb(belly);
+        ctx.beginPath();
+        ctx.ellipse(pose.flip * 3, -12, 7.5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Paws gripping the railing
+        ctx.fillStyle = rgb(face);
+        ctx.beginPath();
+        ctx.ellipse(-6, 1, 4.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(6, 1, 4.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head gently peering left/right toward passing pelican
+        const headTilt = Math.sin(state.elapsed * 1.9 + pose.phase) * 0.14;
+        ctx.save();
+        ctx.translate(pose.flip * 2, -33);
+        ctx.rotate(headTilt);
+
+        // Ears
+        ctx.fillStyle = rgb(face);
+        ctx.beginPath();
+        ctx.arc(-11, -1, 4.2, 0, Math.PI * 2);
+        ctx.arc(11, -1, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fur crown
+        ctx.fillStyle = rgb(fur);
+        ctx.beginPath();
+        ctx.arc(0, -1, 11.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Heart-shaped peach face
+        ctx.fillStyle = rgb(face);
+        ctx.beginPath();
+        ctx.ellipse(pose.flip * 1.5, 1, 8.5, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive bright eyes
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.arc(pose.flip * 1.5 - 3, -1, 1.8, 0, Math.PI * 2);
+        ctx.arc(pose.flip * 1.5 + 3.5, -1, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(pose.flip * 1.5 - 3.4, -1.6, 0.7, 0, Math.PI * 2);
+        ctx.arc(pose.flip * 1.5 + 3.1, -1.6, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute snout & curious smile
+        ctx.strokeStyle = '#7c4a36';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(pose.flip * 1.8, 3.5, 2.5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+
+        // Optional little peach held by monkey
+        if (pose.hasPeach) {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.arc(pose.flip * 11, 11, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.ellipse(pose.flip * 12, 6, 3.5, 1.8, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawQianlingLandmark(cx, pal) {
+        const night = pal.nightFactor;
+
+        // Lush layered mountain slope (黔灵山脉)
+        const hillFar = lerpRGB([56, 112, 74], [20, 42, 46], night);
+        const hillMid = lerpRGB([44, 102, 62], [16, 36, 38], night);
+        const hillNear = lerpRGB([62, 128, 72], [22, 48, 44], night);
+
+        ctx.fillStyle = rgb(hillFar);
+        ctx.beginPath();
+        ctx.moveTo(cx - 640, ROAD_Y);
+        ctx.quadraticCurveTo(cx - 260, 260, cx + 60, 310);
+        ctx.quadraticCurveTo(cx + 380, 225, cx + 650, ROAD_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Distant Hongfu Temple roofline (弘福寺) nestled in the trees
+        const tx = cx + 190;
+        const ty = 312;
+        ctx.fillStyle = rgb(lerpRGB([188, 146, 78], [140, 102, 54], night));
+        ctx.fillRect(tx - 38, ty, 76, 26);
+        ctx.fillStyle = rgb(lerpRGB([164, 58, 42], [92, 34, 32], night));
+        ctx.beginPath();
+        ctx.moveTo(tx - 54, ty + 2);
+        ctx.quadraticCurveTo(tx, ty - 28, tx + 54, ty + 2);
+        ctx.closePath();
+        ctx.fill();
+        if (pal.lampGlow > 0.2) {
+          ctx.fillStyle = `rgba(255, 212, 112, ${(pal.lampGlow * 0.7).toFixed(3)})`;
+          ctx.fillRect(tx - 24, ty + 8, 12, 12);
+          ctx.fillRect(tx + 12, ty + 8, 12, 12);
+        }
+
+        // Dense lush forest canopy billows
+        ctx.fillStyle = rgb(hillMid);
+        for (let i = -8; i <= 8; i++) {
+          const bx = cx + i * 74;
+          const by = 435 - Math.cos(i * 0.48) * 68 + Math.sin(i * 1.9) * 18;
+          const br = 54 + (Math.abs(i * 17) % 24);
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bamboo clusters & foreground lush pine trees
+        ctx.strokeStyle = rgb(lerpRGB([82, 144, 72], [28, 56, 42], night));
+        for (let b = 0; b < 9; b++) {
+          const bx = cx - 440 + b * 112;
+          const sway = Math.sin(state.elapsed * 1.6 + b) * 6;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(bx, ROAD_Y - 12);
+          ctx.quadraticCurveTo(bx + sway * 0.5, ROAD_Y - 95, bx + sway, ROAD_Y - 175);
+          ctx.stroke();
+
+          ctx.fillStyle = rgb(hillNear, 0.92);
+          ctx.beginPath();
+          ctx.arc(bx + sway, ROAD_Y - 155, 28, 0, Math.PI * 2);
+          ctx.arc(bx + sway + 18, ROAD_Y - 135, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Traditional park entrance archway "黔灵山" on the left side
+        const gx = cx - 255;
+        const gy = ROAD_Y - 14;
+        const pillarC = lerpRGB([164, 52, 42], [116, 40, 36], night);
+        const roofC = lerpRGB([46, 94, 76], [24, 50, 48], night);
+        ctx.fillStyle = rgb(pillarC);
+        ctx.fillRect(gx - 58, gy - 114, 11, 114);
+        ctx.fillRect(gx + 47, gy - 114, 11, 114);
+        ctx.fillRect(gx - 62, gy - 98, 124, 16);
+        // Archway upturned roof
+        ctx.fillStyle = rgb(roofC);
+        ctx.beginPath();
+        ctx.moveTo(gx - 82, gy - 104);
+        ctx.quadraticCurveTo(gx, gy - 142, gx + 82, gy - 104);
+        ctx.lineTo(gx + 68, gy - 96);
+        ctx.lineTo(gx - 68, gy - 96);
+        ctx.closePath();
+        ctx.fill();
+        // Plaque
+        ctx.fillStyle = '#243c2e';
+        ctx.fillRect(gx - 30, gy - 106, 60, 22);
+        ctx.strokeStyle = '#f2c96b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx - 30, gy - 106, 60, 22);
+        ctx.fillStyle = '#ffe599';
+        ctx.font = 'bold 12px "Songti SC", "SimSun", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('黔灵山', gx, gy - 91);
+
+        // Roadside rustic stone-and-timber railing (路边栏杆)
+        const railCol = lerpRGB([174, 164, 148], [68, 74, 86], night);
+        const railDark = lerpRGB([126, 116, 102], [44, 50, 62], night);
+        const railY = ROAD_Y - 48;
+        ctx.fillStyle = rgb(railDark);
+        ctx.fillRect(cx - 120, railY + 14, 560, 6);
+        ctx.fillStyle = rgb(railCol);
+        ctx.fillRect(cx - 120, railY, 560, 9);
+
+        for (let p = 0; p <= 8; p++) {
+          const px = cx - 110 + p * 68;
+          ctx.fillStyle = rgb(railCol);
+          ctx.fillRect(px - 6, railY - 6, 12, 54);
+          ctx.fillStyle = rgb(railDark);
+          ctx.fillRect(px - 8, railY - 10, 16, 6);
+        }
+
+        // Four adorable little macaques peeking & sitting on the park railing!
+        const monkeys = [
+          { x: cx - 42, y: railY - 8,  scale: 0.92, flip: -1, phase: 0.4, hasPeach: false },
+          { x: cx + 94, y: railY - 8,  scale: 1.0,  flip: -1, phase: 1.9, hasPeach: true },
+          { x: cx + 230, y: railY - 8, scale: 0.96, flip: -1, phase: 3.1, hasPeach: false },
+          { x: cx + 266, y: railY - 4, scale: 0.68, flip: 1,  phase: 4.5, hasPeach: false } // Baby macaque
+        ];
+        for (const m of monkeys) {
+          drawMacaque(m.x, m.y, m, pal, state.monkeyExcite);
+        }
+      }
+
+      // ------------------------------------------------------------
+      // Landmark C: 青岩古镇 (Qingyan Ancient Town)
+      // ------------------------------------------------------------
+      function drawLantern(x, y, swingPhase, glow) {
+        const sway = Math.sin(state.elapsed * 2.1 + swingPhase) * 0.12;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(sway);
+
+        // String
+        ctx.strokeStyle = '#3b241a';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 10);
+        ctx.stroke();
+
+        // Warm glow halo
+        if (glow > 0.12) {
+          const lg = ctx.createRadialGradient(0, 18, 2, 0, 18, 26);
+          lg.addColorStop(0, `rgba(255, 138, 54, ${(glow * 0.72).toFixed(3)})`);
+          lg.addColorStop(1, 'rgba(255, 80, 30, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(0, 18, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Red lantern body
+        ctx.fillStyle = glow > 0.35 ? '#ff4d2e' : '#c92a2a';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 7.5, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gold caps & tassel
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(-4, 9, 8, 2.5);
+        ctx.fillRect(-4, 26.5, 8, 2.5);
+        ctx.strokeStyle = '#e03131';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 29);
+        ctx.lineTo(0, 36);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawQingyanLandmark(cx, pal) {
+        const night = pal.nightFactor;
+        const glow = pal.lampGlow;
+
+        const stoneWall = lerpRGB([136, 142, 146], [52, 58, 72], night);
+        const stoneDark = lerpRGB([96, 102, 108], [34, 40, 52], night);
+        const slateRoof = lerpRGB([64, 74, 84], [26, 34, 48], night);
+
+        // Background green slope with climbing ancient Great-Wall style battlements
+        ctx.fillStyle = rgb(lerpRGB([72, 114, 78], [24, 44, 46], night));
+        ctx.beginPath();
+        ctx.moveTo(cx - 600, ROAD_Y);
+        ctx.quadraticCurveTo(cx - 260, 315, cx + 180, 370);
+        ctx.quadraticCurveTo(cx + 420, 390, cx + 620, ROAD_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Climbing stone city wall (青石板城墙)
+        ctx.fillStyle = rgb(stoneWall);
+        ctx.beginPath();
+        ctx.moveTo(cx - 520, ROAD_Y - 12);
+        ctx.lineTo(cx - 520, 445);
+        ctx.lineTo(cx - 180, 392);
+        ctx.lineTo(cx + 160, 435);
+        ctx.lineTo(cx + 520, 452);
+        ctx.lineTo(cx + 520, ROAD_Y - 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Stone block courses texture
+        ctx.strokeStyle = rgb(stoneDark, 0.45);
+        ctx.lineWidth = 1.2;
+        for (let r = 0; r < 5; r++) {
+          const y = 468 + r * 22;
+          ctx.beginPath();
+          ctx.moveTo(cx - 520, y);
+          ctx.lineTo(cx + 520, y);
+          ctx.stroke();
+        }
+
+        // Battlement merlons (垛口) along the wall top
+        ctx.fillStyle = rgb(stoneWall);
+        for (let x = -510; x <= 500; x += 26) {
+          let wy;
+          if (x < -180) wy = lerp(445, 392, (x + 520) / 340);
+          else if (x < 160) wy = lerp(392, 435, (x + 180) / 340);
+          else wy = lerp(435, 452, (x - 160) / 360);
+          ctx.fillRect(cx + x, wy - 12, 16, 14);
+        }
+
+        // Layered ancient town slate-tiled houses & horse-head gables (青瓦马头墙) behind wall
+        const houses = [
+          { x: cx - 320, y: 416, w: 96, h: 48 },
+          { x: cx - 220, y: 386, w: 84, h: 42 },
+          { x: cx + 220, y: 424, w: 108, h: 52 },
+          { x: cx + 335, y: 438, w: 88, h: 44 }
+        ];
+        for (const h of houses) {
+          ctx.fillStyle = rgb(lerpRGB([206, 202, 192], [68, 72, 86], night));
+          ctx.fillRect(h.x - h.w / 2, h.y, h.w, h.h);
+          ctx.fillStyle = rgb(slateRoof);
+          ctx.beginPath();
+          ctx.moveTo(h.x - h.w / 2 - 12, h.y + 4);
+          ctx.lineTo(h.x, h.y - 26);
+          ctx.lineTo(h.x + h.w / 2 + 12, h.y + 4);
+          ctx.closePath();
+          ctx.fill();
+          if (glow > 0.25) {
+            ctx.fillStyle = `rgba(255, 198, 102, ${(glow * 0.78).toFixed(3)})`;
+            ctx.fillRect(h.x - 18, h.y + 14, 12, 14);
+            ctx.fillRect(h.x + 8, h.y + 14, 12, 14);
+          }
+        }
+
+        // Gate Tower (定广门城楼)
+        const gx = cx - 92;
+        const gy = ROAD_Y - 12;
+        ctx.fillStyle = rgb(stoneDark);
+        ctx.fillRect(gx - 78, gy - 132, 156, 132);
+        // Arched stone city gate passage
+        ctx.fillStyle = rgb(lerpRGB([44, 42, 46], [14, 18, 28], night));
+        ctx.beginPath();
+        ctx.arc(gx, gy - 44, 34, Math.PI, 0, false);
+        ctx.lineTo(gx + 34, gy);
+        ctx.lineTo(gx - 34, gy);
+        ctx.closePath();
+        ctx.fill();
+        // Warm glow inside town alleyway through gate
+        if (glow > 0.15) {
+          const gg = ctx.createRadialGradient(gx, gy - 26, 4, gx, gy - 26, 42);
+          gg.addColorStop(0, `rgba(255, 188, 92, ${(glow * 0.55).toFixed(3)})`);
+          gg.addColorStop(1, 'rgba(255, 140, 60, 0)');
+          ctx.fillStyle = gg;
+          ctx.fillRect(gx - 34, gy - 78, 68, 78);
+        }
+        // Watchtower pavilion on top of gate
+        ctx.fillStyle = rgb(lerpRGB([142, 58, 48], [86, 38, 36], night));
+        ctx.fillRect(gx - 52, gy - 178, 104, 46);
+        ctx.fillStyle = rgb(slateRoof);
+        ctx.beginPath();
+        ctx.moveTo(gx - 74, gy - 174);
+        ctx.quadraticCurveTo(gx, gy - 216, gx + 74, gy - 174);
+        ctx.lineTo(gx + 60, gy - 166);
+        ctx.lineTo(gx - 60, gy - 166);
+        ctx.closePath();
+        ctx.fill();
+
+        // Iconic Carved Stone Memorial Archway (青岩古镇石牌坊) in foreground right
+        const px = cx + 150;
+        const py = ROAD_Y - 12;
+        const archStone = lerpRGB([196, 190, 178], [86, 92, 106], night);
+        const archShade = lerpRGB([142, 136, 126], [56, 62, 76], night);
+
+        // 4 stone pillars
+        const pillarOffsets = [-82, -34, 34, 82];
+        for (const ox of pillarOffsets) {
+          const ph = Math.abs(ox) < 50 ? 156 : 118;
+          ctx.fillStyle = rgb(archStone);
+          ctx.fillRect(px + ox - 6, py - ph, 12, ph);
+          // Stone drum base
+          ctx.fillStyle = rgb(archShade);
+          ctx.fillRect(px + ox - 10, py - 14, 20, 14);
+        }
+
+        // Crossbeams & tiered stone roofs
+        ctx.fillStyle = rgb(archStone);
+        ctx.fillRect(px - 88, py - 114, 176, 14);
+        ctx.fillRect(px - 42, py - 150, 84, 16);
+
+        // Side small stone eaves + center tall eave
+        const eaveSpecs = [
+          { x: px - 58, y: py - 122, w: 66, h: 16 },
+          { x: px + 58, y: py - 122, w: 66, h: 16 },
+          { x: px,      y: py - 158, w: 108, h: 22 }
+        ];
+        for (const ev of eaveSpecs) {
+          ctx.fillStyle = rgb(archShade);
+          ctx.beginPath();
+          ctx.moveTo(ev.x - ev.w / 2 - 8, ev.y + 4);
+          ctx.quadraticCurveTo(ev.x, ev.y - ev.h, ev.x + ev.w / 2 + 8, ev.y + 4);
+          ctx.lineTo(ev.x + ev.w / 2, ev.y + 10);
+          ctx.lineTo(ev.x - ev.w / 2, ev.y + 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Inscribed stone tablet "青岩古镇"
+        ctx.fillStyle = rgb(lerpRGB([54, 52, 48], [26, 28, 36], night));
+        ctx.fillRect(px - 30, py - 150, 60, 18);
+        ctx.fillStyle = '#f8e0a4';
+        ctx.font = 'bold 11px "Songti SC", "SimSun", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('青岩古镇', px, py - 137);
+
+        // Festive string of swaying red lanterns across gate & archway
+        const lanternPoints = [
+          [gx - 60, gy - 166], [gx - 28, gy - 166], [gx + 28, gy - 166], [gx + 60, gy - 166],
+          [px - 62, py - 110], [px - 18, py - 110], [px + 18, py - 110], [px + 62, py - 110]
+        ];
+        lanternPoints.forEach(([lx, ly], idx) => drawLantern(lx, ly, idx * 0.9, glow));
+      }
+
+      // ------------------------------------------------------------
+      // Landmark D: 花果园夜景 & 白宫 (Huaguoyuan Skyscrapers + "White House")
+      // ------------------------------------------------------------
+      function drawWhiteHousePalace(cx, waterY, pal, isReflection) {
+        const night = pal.nightFactor;
+        const glow = pal.lampGlow;
+        // Huaguoyuan White House glows with signature warm champagne-gold lighting!
+        const palaceLight = clamp(0.28 + glow * 0.72, 0.28, 1);
+
+        // Stepped terraced hillside plinth below the palace
+        const baseCol = lerpRGB([198, 190, 174], [92, 78, 58], night);
+        const wallCol = lerpRGB([246, 240, 228], [244, 210, 140], night * 0.85);
+        const trimGold = lerpRGB([212, 176, 98], [255, 218, 120], palaceLight);
+        const domeCol = lerpRGB([112, 134, 152], [176, 138, 72], palaceLight * 0.82);
+
+        // Lower retaining terrace with illuminated colonnade arches
+        ctx.fillStyle = rgb(baseCol);
+        ctx.fillRect(cx - 210, waterY - 38, 420, 38);
+        ctx.fillStyle = rgb(lerpRGB([224, 214, 194], [148, 120, 74], night));
+        ctx.fillRect(cx - 186, waterY - 62, 372, 26);
+
+        // Terrace golden arches
+        for (let i = -7; i <= 7; i++) {
+          const ax = cx + i * 24;
+          ctx.fillStyle = palaceLight > 0.35
+            ? `rgba(255, 204, 102, ${(0.25 + palaceLight * 0.55).toFixed(3)})`
+            : rgb(lerpRGB([120, 114, 104], [46, 42, 36], night));
+          ctx.beginPath();
+          ctx.arc(ax, waterY - 22, 6.5, Math.PI, 0, false);
+          ctx.lineTo(ax + 6.5, waterY - 8);
+          ctx.lineTo(ax - 6.5, waterY - 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Main grand European Baroque palace body (symmetrical wings + central pavilion)
+        const mainY = waterY - 62;
+        ctx.fillStyle = rgb(wallCol);
+        // Left & right wings
+        ctx.fillRect(cx - 166, mainY - 68, 332, 68);
+        // Central grand portico
+        ctx.fillRect(cx - 66, mainY - 104, 132, 104);
+        // Side corner pavilions
+        ctx.fillRect(cx - 178, mainY - 82, 46, 82);
+        ctx.fillRect(cx + 132, mainY - 82, 46, 82);
+
+        // Mansard roofs & iconic central baroque dome
+        ctx.fillStyle = rgb(domeCol);
+        // Side mansard roofs
+        for (const side of [-1, 1]) {
+          const rx = cx + side * 155;
+          ctx.beginPath();
+          ctx.moveTo(rx - 26, mainY - 82);
+          ctx.lineTo(rx - 18, mainY - 108);
+          ctx.lineTo(rx + 18, mainY - 108);
+          ctx.lineTo(rx + 26, mainY - 82);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Wing sloping roofs
+        ctx.fillRect(cx - 134, mainY - 82, 268, 14);
+        // Central grand dome + cupola spire
+        ctx.beginPath();
+        ctx.arc(cx, mainY - 104, 48, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        // Cupola lantern on top of dome
+        ctx.fillStyle = rgb(wallCol);
+        ctx.fillRect(cx - 11, mainY - 168, 22, 20);
+        ctx.fillStyle = rgb(trimGold);
+        ctx.beginPath();
+        ctx.moveTo(cx, mainY - 196);
+        ctx.lineTo(cx - 12, mainY - 168);
+        ctx.lineTo(cx + 12, mainY - 168);
+        ctx.closePath();
+        ctx.fill();
+
+        // Classical pediment triangle above central columns
+        ctx.fillStyle = rgb(trimGold);
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, mainY - 94);
+        ctx.lineTo(cx, mainY - 116);
+        ctx.lineTo(cx + 56, mainY - 94);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm illuminated arched windows & facade golden uplighting lines
+        const winCol = palaceLight > 0.35
+          ? `rgba(255, 228, 146, ${(0.5 + palaceLight * 0.5).toFixed(3)})`
+          : 'rgba(92, 114, 134, 0.72)';
+        ctx.fillStyle = winCol;
+        for (let row = 0; row < 2; row++) {
+          const wy = mainY - 26 - row * 28;
+          for (let i = -6; i <= 6; i++) {
+            const wx = cx + i * 24;
+            ctx.beginPath();
+            ctx.arc(wx, wy, 4.5, Math.PI, 0, false);
+            ctx.lineTo(wx + 4.5, wy + 12);
+            ctx.lineTo(wx - 4.5, wy + 12);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Golden cornice contour highlights (makes the "White House" sparkle!)
+        ctx.strokeStyle = `rgba(255, 224, 128, ${(0.28 + palaceLight * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 180, mainY - 82);
+        ctx.lineTo(cx + 180, mainY - 82);
+        ctx.moveTo(cx - 190, mainY);
+        ctx.lineTo(cx + 190, mainY);
+        ctx.moveTo(cx - 210, waterY - 38);
+        ctx.lineTo(cx + 210, waterY - 38);
+        ctx.stroke();
+
+        // Radiant golden floodlight halo around the palace at dusk/night
+        if (!isReflection && palaceLight > 0.35) {
+          const pg = ctx.createRadialGradient(cx, mainY - 70, 20, cx, mainY - 70, 240);
+          pg.addColorStop(0, `rgba(255, 206, 102, ${(palaceLight * 0.3).toFixed(3)})`);
+          pg.addColorStop(0.55, `rgba(255, 178, 68, ${(palaceLight * 0.12).toFixed(3)})`);
+          pg.addColorStop(1, 'rgba(255, 160, 48, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(cx, mainY - 70, 240, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawHuaguoyuanLandmark(cx, pal) {
+        const night = pal.nightFactor;
+        const glow = pal.lampGlow;
+        const waterY = 492;
+        const waterH = ROAD_Y - waterY;
+
+        // Dense mountain-hugging skyscraper clusters (花果园山体高楼剪影 + 双子塔)
+        const bldgFar = lerpRGB([92, 114, 138], [22, 32, 54], night);
+        const bldgNear = lerpRGB([74, 92, 114], [16, 24, 42], night);
+
+        const towers = [
+          { x: -490, w: 46, h: 210 }, { x: -435, w: 54, h: 268 }, { x: -372, w: 48, h: 235 },
+          { x: -315, w: 62, h: 318, twin: true }, { x: -245, w: 58, h: 326, twin: true }, // Iconic Twin Towers silhouette!
+          { x: -178, w: 46, h: 225 }, { x: 185, w: 52, h: 245 }, { x: 248, w: 58, h: 295 },
+          { x: 315, w: 50, h: 256 }, { x: 374, w: 62, h: 280 }, { x: 446, w: 54, h: 220 },
+          { x: 508, w: 46, h: 182 }
+        ];
+
+        for (let idx = 0; idx < towers.length; idx++) {
+          const t = towers[idx];
+          const bx = cx + t.x;
+          const by = waterY - t.h;
+          ctx.fillStyle = rgb(idx % 2 === 0 ? bldgFar : bldgNear);
+          ctx.fillRect(bx, by, t.w, t.h);
+
+          // Twin tower tapered crown spire
+          if (t.twin) {
+            ctx.beginPath();
+            ctx.moveTo(bx + t.w * 0.15, by);
+            ctx.lineTo(bx + t.w * 0.5, by - 36);
+            ctx.lineTo(bx + t.w * 0.85, by);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Twinkling skyscraper window grid (warm gold & cool cyan city lights)
+          if (glow > 0.18) {
+            const cols = Math.floor((t.w - 10) / 8);
+            const rows = Math.floor((t.h - 24) / 11);
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const seed = hash(idx * 97 + r * 31 + c * 13);
+                if (seed < 0.42) continue;
+                const warm = seed > 0.62;
+                const alpha = (0.35 + seed * 0.55) * glow;
+                ctx.fillStyle = warm
+                  ? `rgba(255, 214, 126, ${alpha.toFixed(3)})`
+                  : `rgba(166, 216, 255, ${(alpha * 0.72).toFixed(3)})`;
+                ctx.fillRect(bx + 6 + c * 8, by + 10 + r * 11, 4.5, 5.5);
+              }
+            }
+          }
+        }
+
+        // Hillside greenery behind the White House
+        ctx.fillStyle = rgb(lerpRGB([54, 102, 68], [16, 30, 38], night));
+        ctx.beginPath();
+        ctx.moveTo(cx - 280, waterY);
+        ctx.quadraticCurveTo(cx, waterY - 195, cx + 280, waterY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Huaguoyuan Wetland Park Lake
+        const lg = ctx.createLinearGradient(0, waterY, 0, ROAD_Y);
+        lg.addColorStop(0, rgb(pal.waterTop));
+        lg.addColorStop(1, rgb(pal.waterBot));
+        ctx.fillStyle = lg;
+        ctx.fillRect(cx - 640, waterY, 1280, waterH);
+
+        // Draw iconic White House Palace above lake
+        drawWhiteHousePalace(cx, waterY, pal, false);
+
+        // Shimmering lake reflection of the golden White House & skyline
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx - 620, waterY, 1240, waterH);
+        ctx.clip();
+        ctx.translate(0, waterY * 2);
+        ctx.scale(1, -0.46);
+        ctx.globalAlpha = 0.36 + pal.lampGlow * 0.28;
+        drawWhiteHousePalace(cx + Math.sin(state.elapsed * 2.5) * 3, waterY, pal, true);
+        ctx.restore();
+
+        // Golden shimmering light columns dancing on the lake water
+        const shimmerAlpha = 0.22 + pal.lampGlow * 0.55;
+        for (let i = 0; i < 32; i++) {
+          const rx = cx - 420 + i * 28 + Math.sin(state.elapsed * 2.4 + i * 1.3) * 8;
+          const ry = waterY + 6 + ((i * 29) % (waterH - 14));
+          const inPalaceZone = Math.abs(rx - cx) < 200;
+          const w = inPalaceZone ? 26 + (i % 3) * 14 : 16 + (i % 3) * 8;
+          ctx.fillStyle = inPalaceZone
+            ? `rgba(255, 214, 114, ${shimmerAlpha.toFixed(3)})`
+            : `rgba(196, 214, 245, ${(shimmerAlpha * 0.45).toFixed(3)})`;
+          ctx.fillRect(rx, ry, w, 2.2);
+        }
+
+        // Lakefront promenade railing
+        ctx.fillStyle = rgb(lerpRGB([176, 174, 168], [56, 64, 80], night));
+        ctx.fillRect(cx - 640, ROAD_Y - 12, 1280, 12);
+      }
+
+      // ============================================================
+      // Layer 4: Road, Lamp Posts, Puddles & Reflections
+      // ============================================================
+      function drawRoadAndPuddles(pal) {
+        // Curb & greenway verge
+        ctx.fillStyle = rgb(lerpRGB([164, 166, 168], [62, 70, 84], pal.nightFactor));
+        ctx.fillRect(0, ROAD_Y - 8, LW, 9);
+
+        // Asphalt road gradient
+        const rg = ctx.createLinearGradient(0, ROAD_Y, 0, LH);
+        rg.addColorStop(0, rgb(pal.roadTop));
+        rg.addColorStop(1, rgb(pal.roadBot));
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, ROAD_Y, LW, LH - ROAD_Y);
+
+        // Wet glossy road sheen during rain
+        if (state.rainMix > 0.05) {
+          const wetG = ctx.createLinearGradient(0, ROAD_Y, 0, LH);
+          wetG.addColorStop(0, rgb(pal.skyHor, state.rainMix * 0.22));
+          wetG.addColorStop(0.5, rgb(pal.skyMid, state.rainMix * 0.14));
+          wetG.addColorStop(1, rgb(pal.skyTop, state.rainMix * 0.1));
+          ctx.fillStyle = wetG;
+          ctx.fillRect(0, ROAD_Y, LW, LH - ROAD_Y);
+        }
+
+        // Cycling greenway dashed lane markings
+        const dashSpacing = 120;
+        const dashOffset = ((state.worldX % dashSpacing) + dashSpacing) % dashSpacing;
+        ctx.fillStyle = rgb(lerpRGB([238, 224, 178], [164, 152, 118], pal.nightFactor), 0.52);
+        for (let x = -dashOffset; x < LW + dashSpacing; x += dashSpacing) {
+          ctx.fillRect(x, ROAD_Y + 46, 52, 4);
+        }
+
+        // Roadside street lamps (scrolling at p = 0.92 just behind curb)
+        const lampSpacing = 540;
+        const lampScroll = state.worldX * 0.92;
+        const lampOffset = ((lampScroll % lampSpacing) + lampSpacing) % lampSpacing;
+        for (let x = -lampOffset + 120; x < LW + 120; x += lampSpacing) {
+          const postColor = rgb(lerpRGB([78, 86, 94], [32, 38, 52], pal.nightFactor));
+          ctx.strokeStyle = postColor;
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(x, ROAD_Y - 6);
+          ctx.lineTo(x, ROAD_Y - 168);
+          ctx.quadraticCurveTo(x, ROAD_Y - 186, x + 22, ROAD_Y - 182);
+          ctx.stroke();
+
+          // Lamp fixture
+          ctx.fillStyle = pal.lampGlow > 0.2 ? '#ffe599' : '#cbd5e1';
+          ctx.beginPath();
+          ctx.ellipse(x + 24, ROAD_Y - 180, 9, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Warm conical light pool at dusk/night
+          if (pal.lampGlow > 0.18) {
+            const lg = ctx.createRadialGradient(x + 24, ROAD_Y - 178, 4, x + 24, ROAD_Y - 178, 72);
+            lg.addColorStop(0, `rgba(255, 220, 128, ${(pal.lampGlow * 0.55).toFixed(3)})`);
+            lg.addColorStop(1, 'rgba(255, 198, 92, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(x + 24, ROAD_Y - 178, 72, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Soft reflection pool on road
+            const pg = ctx.createRadialGradient(x + 24, ROAD_Y + 34, 6, x + 24, ROAD_Y + 34, 96);
+            pg.addColorStop(0, `rgba(255, 212, 118, ${(pal.lampGlow * (0.14 + state.rainMix * 0.16)).toFixed(3)})`);
+            pg.addColorStop(1, 'rgba(255, 200, 96, 0)');
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.ellipse(x + 24, ROAD_Y + 34, 96, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Road Puddles with Sky Reflection & Rain Ripples (路面水洼反光)
+        const bikeX = getBikeScreenX();
+        const puddleAlpha = 0.28 + state.rainMix * 0.44;
+        for (let i = 0; i < puddles.length; i++) {
+          const pd = puddles[i];
+          let px = ((pd.x - state.worldX) % PUDDLE_LOOP + PUDDLE_LOOP) % PUDDLE_LOOP;
+          if (px > PUDDLE_LOOP - 300) px -= PUDDLE_LOOP;
+          if (px < -180 || px > LW + 180) continue;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(px, pd.y, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Reflected sky gradient inside puddle
+          const refG = ctx.createLinearGradient(px, pd.y - pd.ry, px, pd.y + pd.ry);
+          refG.addColorStop(0, rgb(pal.skyHor, puddleAlpha));
+          refG.addColorStop(1, rgb(pal.skyMid, puddleAlpha * 0.72));
+          ctx.fillStyle = refG;
+          ctx.fillRect(px - pd.rx, pd.y - pd.ry, pd.rx * 2, pd.ry * 2);
+
+          // Soft warm night reflection streak
+          if (pal.lampGlow > 0.2) {
+            ctx.fillStyle = `rgba(255, 214, 128, ${(pal.lampGlow * puddleAlpha * 0.55).toFixed(3)})`;
+            ctx.fillRect(px - pd.rx * 0.55, pd.y - 2, pd.rx * 1.1, 3.5);
+          }
+
+          // Subtle white pelican reflection when cycling over the puddle!
+          if (Math.abs(px - bikeX) < pd.rx + 75) {
+            ctx.fillStyle = `rgba(255, 252, 245, ${(puddleAlpha * 0.36).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(bikeX - 10, pd.y + 1, 36, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(246, 158, 66, ${(puddleAlpha * 0.34).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(bikeX + 38, pd.y + 2, 18, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Active expanding rain ripples inside puddle
+          if (state.rainMix > 0.08) {
+            for (const rp of rainRipples) {
+              if (rp.puddleIdx !== i) continue;
+              const rx = px + rp.ox * pd.rx * 0.65;
+              const ry = pd.y + rp.oy * pd.ry * 0.6;
+              const rad = 2 + rp.t * 18;
+              ctx.strokeStyle = `rgba(232, 245, 255, ${((1 - rp.t) * 0.55 * state.rainMix).toFixed(3)})`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.ellipse(rx, ry, rad, rad * 0.28, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Crisp thin specular puddle edge
+          ctx.strokeStyle = rgb(pal.mist, puddleAlpha * 0.35);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(px, pd.y, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // ============================================================
+      // Layer 5: Hero — White Pelican + Mechanically Rigorous Bicycle
+      // ============================================================
+
+      /**
+       * Exact 2-bone analytical Inverse Kinematics.
+       * Guarantees limb segments have exact lengths L1 & L2 and reach target cleanly
+       * without floating, stretching, or flipping.
+       * bendDir = -1 bends knee/elbow forward (+x) when going downward; +1 bends backward.
+       */
+      function solve2BoneIK(hx, hy, tx, ty, L1, L2, bendDir) {
+        const dx = tx - hx;
+        const dy = ty - hy;
+        const rawDist = Math.hypot(dx, dy);
+        const minDist = Math.abs(L1 - L2) + 0.01;
+        const maxDist = L1 + L2 - 0.01;
+        const d = clamp(rawDist, minDist, maxDist);
+
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+        const alpha = Math.acos(cosA);
+        const theta1 = baseAngle + bendDir * alpha;
+
+        return {
+          jx: hx + L1 * Math.cos(theta1),
+          jy: hy + L1 * Math.sin(theta1),
+          ex: hx + (dx / (rawDist || 1)) * d,
+          ey: hy + (dy / (rawDist || 1)) * d
+        };
+      }
+
+      function drawWheel(cx, cy, r, angle, pal) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Spokes (12 spokes synchronized strictly with wheelAngle)
+        ctx.strokeStyle = rgb(lerpRGB([204, 210, 218], [148, 160, 178], pal.nightFactor), 0.78);
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 12; i++) {
+          const a = angle + (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (r - 6), Math.sin(a) * (r - 6));
+          ctx.stroke();
+        }
+
+        // Reflective orange wheel spoke reflector (makes rotation unmistakably clear!)
+        const refA = angle + 0.6;
+        ctx.save();
+        ctx.rotate(refA);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(r * 0.56, -2.5, 9, 5);
+        ctx.restore();
+
+        // Outer rubber tire
+        ctx.strokeStyle = '#22262e';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cream vintage tire sidewall
+        ctx.strokeStyle = '#e7dec8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 6.8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Metallic rim
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 8.8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Center hub
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawPedalAndCrank(bb, pedalPos, footAngle, isFar) {
+        // Crank arm from BB to pedal axle
+        ctx.strokeStyle = isFar ? '#64748b' : '#cbd5e1';
+        ctx.lineWidth = 4.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bb.x, bb.y);
+        ctx.lineTo(pedalPos.x, pedalPos.y);
+        ctx.stroke();
+
+        // Pedal axle bolt
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(pedalPos.x, pedalPos.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Horizontal pedal platform centered strictly at pedalPos
+        ctx.save();
+        ctx.translate(pedalPos.x, pedalPos.y);
+        ctx.rotate(footAngle);
+        ctx.fillStyle = isFar ? '#1e293b' : '#27303f';
+        ctx.beginPath();
+        ctx.roundRect(-11, -3, 22, 6, 2.5);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(-5, -1, 10, 2);
+        ctx.restore();
+      }
+
+      function drawPelicanLegAndFoot(hip, pedalPos, footAngle, isFar) {
+        // Exact foot-to-pedal attachment:
+        // The ball of the webbed foot rests flat on the top surface of the pedal platform.
+        // Ankle sits slightly behind & above the pedal center in the foot's local frame.
+        const cosF = Math.cos(footAngle);
+        const sinF = Math.sin(footAngle);
+        const ankleX = pedalPos.x - 8 * cosF + 6 * sinF;
+        const ankleY = pedalPos.y - 8 * sinF - 6 * cosF;
+
+        // Solve 2-bone IK (L1 = 45, L2 = 45, forward knee bend = -1)
+        const ik = solve2BoneIK(hip.x, hip.y, ankleX, ankleY, 45, 45, -1);
+
+        const legCol = isFar ? '#d97724' : '#f28c28';
+        const legShade = isFar ? '#b45d18' : '#d6701a';
+        const webCol = isFar ? '#c46418' : '#e8781c';
+
+        // Subtle feathered thigh cuff at hip
+        ctx.fillStyle = isFar ? '#dce3ea' : '#f6f8fa';
+        ctx.beginPath();
+        ctx.ellipse(
+          lerp(hip.x, ik.jx, 0.25),
+          lerp(hip.y, ik.jy, 0.25),
+          11,
+          8.5,
+          Math.atan2(ik.jy - hip.y, ik.jx - hip.x),
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Upper leg (thigh)
+        ctx.strokeStyle = legCol;
+        ctx.lineWidth = 7.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hip.x, hip.y);
+        ctx.lineTo(ik.jx, ik.jy);
+        ctx.stroke();
+
+        // Knee joint cap
+        ctx.fillStyle = legShade;
+        ctx.beginPath();
+        ctx.arc(ik.jx, ik.jy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lower leg (shin/tarsus) to exact ankle joint
+        ctx.strokeStyle = legCol;
+        ctx.lineWidth = 6.2;
+        ctx.beginPath();
+        ctx.moveTo(ik.jx, ik.jy);
+        ctx.lineTo(ik.ex, ik.ey);
+        ctx.stroke();
+
+        // Webbed Pelican Foot (脚蹼) locked flush onto the top of the pedal!
+        ctx.save();
+        ctx.translate(pedalPos.x, pedalPos.y);
+        ctx.rotate(footAngle);
+
+        // Webbing membrane between toes
+        ctx.fillStyle = webCol;
+        ctx.beginPath();
+        ctx.moveTo(-11, -3);  // Heel edge
+        ctx.lineTo(-9, -8);   // Ankle back
+        ctx.lineTo(0, -6.5);  // Instep
+        ctx.lineTo(15, -4);   // Extended front toe tip gripping pedal front
+        ctx.quadraticCurveTo(13, -1, 10, -2.5);
+        ctx.lineTo(-10, -2.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Three webbed toe ridges on top of pedal
+        ctx.strokeStyle = legCol;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-7, -5.5);
+        ctx.lineTo(14.5, -3.8);
+        ctx.moveTo(-6, -4.5);
+        ctx.lineTo(12, -2.6);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawPelicanAndBike(pal) {
+        const bikeX = getBikeScreenX();
+        const bobY = Math.sin(state.crankAngle * 2) * 2.8;
+        const bodyPitch = Math.cos(state.crankAngle * 2) * 0.022 + (state.boostTimer > 0 ? 0.045 : 0);
+
+        ctx.save();
+        ctx.translate(bikeX, ROAD_Y);
+
+        // Ground contact shadow beneath bicycle
+        ctx.fillStyle = `rgba(10, 16, 26, ${(0.28 + (1 - pal.nightFactor) * 0.14).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(2, 3, 118, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ----------------------------------------------------------
+        // Bicycle Local Geometry (Origin = ground contact below bike center)
+        // ----------------------------------------------------------
+        const RW = { x: -62, y: -WHEEL_R };     // Rear wheel axle
+        const FW = { x: 66,  y: -WHEEL_R };     // Front wheel axle
+        const BB = { x: -12, y: -WHEEL_R + 6 }; // Bottom bracket (crank center)
+        const ST = { x: -38, y: -104 };         // Seat tube top
+        const SADDLE = { x: -42, y: -112 };     // Saddle surface
+        const HTB = { x: 48, y: -94 };          // Head tube bottom
+        const HTT = { x: 42, y: -114 };         // Head tube top
+        const HANDLE = { x: 24, y: -132 };      // Handlebar grip point
+        const BELL = { x: 30, y: -138 };        // Brass bell mounted near grip
+
+        const L_CRANK = 21;
+        const crankNear = state.crankAngle;
+        const crankFar = state.crankAngle + Math.PI;
+
+        const P_near = {
+          x: BB.x + L_CRANK * Math.cos(crankNear),
+          y: BB.y + L_CRANK * Math.sin(crankNear)
+        };
+        const P_far = {
+          x: BB.x + L_CRANK * Math.cos(crankFar),
+          y: BB.y + L_CRANK * Math.sin(crankFar)
+        };
+
+        // Ergonomic subtle ankle/pedal tilt synchronized with crank phase
+        const footAngleNear = Math.sin(crankNear) * 0.13;
+        const footAngleFar = Math.sin(crankFar) * 0.13;
+
+        // Pelican hip & shoulder joints (coupled with natural pedaling bob)
+        const hipFar  = { x: -27, y: -106 + bobY };
+        const hipNear = { x: -32, y: -104 + bobY };
+        const shoulderFar  = { x: -12, y: -146 + bobY };
+        const shoulderNear = { x: -19, y: -143 + bobY };
+
+        // ----------------------------------------------------------
+        // 1. Headlight cone (at dusk/night)
+        // ----------------------------------------------------------
+        if (pal.lampGlow > 0.2) {
+          const hlX = 54;
+          const hlY = -100;
+          const beamG = ctx.createLinearGradient(hlX, hlY, hlX + 280, hlY + 75);
+          beamG.addColorStop(0, `rgba(255, 240, 178, ${(pal.lampGlow * 0.44).toFixed(3)})`);
+          beamG.addColorStop(1, 'rgba(255, 232, 150, 0)');
+          ctx.fillStyle = beamG;
+          ctx.beginPath();
+          ctx.moveTo(hlX, hlY - 5);
+          ctx.lineTo(hlX + 290, hlY + 38);
+          ctx.lineTo(hlX + 265, hlY + 106);
+          ctx.lineTo(hlX, hlY + 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // ----------------------------------------------------------
+        // 2. FAR WING (reaches behind to far handlebar grip)
+        // ----------------------------------------------------------
+        const farHandle = { x: HANDLE.x + 8, y: HANDLE.y - 3 };
+        const farWingIK = solve2BoneIK(shoulderFar.x, shoulderFar.y, farHandle.x, farHandle.y, 26, 26, 1);
+        ctx.strokeStyle = '#cfd8e3';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(shoulderFar.x, shoulderFar.y);
+        ctx.lineTo(farWingIK.jx, farWingIK.jy);
+        ctx.lineTo(farHandle.x, farHandle.y);
+        ctx.stroke();
+
+        // ----------------------------------------------------------
+        // 3. FAR CRANK + FAR PELICAN LEG (strictly behind bike frame!)
+        // ----------------------------------------------------------
+        drawPedalAndCrank(BB, P_far, footAngleFar, true);
+        drawPelicanLegAndFoot(hipFar, P_far, footAngleFar, true);
+
+        // ----------------------------------------------------------
+        // 4. BICYCLE WHEELS, CHAIN, SPROCKETS & FENDERS
+        // ----------------------------------------------------------
+        drawWheel(RW.x, RW.y, WHEEL_R, state.wheelAngle, pal);
+        drawWheel(FW.x, FW.y, WHEEL_R, state.wheelAngle, pal);
+
+        // Vintage teal fenders hugging top arc of both wheels
+        const frameMain = '#2a8c82'; // Retro Guiyang jade-teal cruiser frame!
+        const frameDark = '#1d665f';
+        ctx.strokeStyle = frameDark;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(RW.x, RW.y, WHEEL_R + 3, Math.PI * 1.08, Math.PI * 1.88);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(FW.x, FW.y, WHEEL_R + 3, Math.PI * 1.12, Math.PI * 1.82);
+        ctx.stroke();
+
+        // Chain (upper & lower tangent runs with animated link dashes)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([4, 3]);
+        ctx.lineDashOffset = -state.crankAngle * 14;
+        ctx.beginPath();
+        ctx.moveTo(RW.x, RW.y - 7);
+        ctx.lineTo(BB.x, BB.y - 14);
+        ctx.moveTo(RW.x, RW.y + 7);
+        ctx.lineTo(BB.x, BB.y + 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rear cog & Front chainring (rotating with crank!)
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(RW.x, RW.y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(BB.x, BB.y);
+        ctx.rotate(state.crankAngle);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // ----------------------------------------------------------
+        // 5. BICYCLE FRAME, SADDLE, HANDLEBAR, HEADLIGHT & BELL
+        // ----------------------------------------------------------
+        ctx.strokeStyle = frameMain;
+        ctx.lineWidth = 5.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Rear triangle + seat tube + down tube + graceful curved cruiser top tube
+        ctx.beginPath();
+        ctx.moveTo(RW.x, RW.y);
+        ctx.lineTo(BB.x, BB.y);     // Chainstay
+        ctx.lineTo(ST.x, ST.y);     // Seat tube
+        ctx.lineTo(RW.x, RW.y);     // Seatstay
+        ctx.moveTo(BB.x, BB.y);
+        ctx.lineTo(HTB.x, HTB.y);   // Down tube
+        ctx.moveTo(ST.x, ST.y + 8);
+        ctx.quadraticCurveTo(4, -98, HTT.x + 2, HTT.y + 6); // Step-through cruiser tube
+        ctx.moveTo(HTB.x, HTB.y);
+        ctx.lineTo(HTT.x, HTT.y);   // Head tube
+        ctx.stroke();
+
+        // Front fork
+        ctx.strokeStyle = frameDark;
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.moveTo(HTB.x, HTB.y);
+        ctx.quadraticCurveTo(56, -72, FW.x, FW.y);
+        ctx.stroke();
+
+        // Seatpost & brown leather cruiser saddle
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(ST.x, ST.y);
+        ctx.lineTo(SADDLE.x, SADDLE.y + 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#7c4424';
+        ctx.beginPath();
+        ctx.ellipse(SADDLE.x, SADDLE.y + 1, 17, 5.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chrome stem & curved cruiser handlebars
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(HTT.x, HTT.y);
+        ctx.lineTo(38, -133);
+        ctx.quadraticCurveTo(36, -136, HANDLE.x, HANDLE.y);
+        ctx.stroke();
+
+        // Handlebar leather grip
+        ctx.strokeStyle = '#7c4424';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(HANDLE.x + 6, HANDLE.y - 1);
+        ctx.lineTo(HANDLE.x - 5, HANDLE.y + 1);
+        ctx.stroke();
+
+        // Vintage front headlight
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(50, -100, 7, 5.5, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.lampGlow > 0.2 ? '#fef08a' : '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(56, -99.5, 2.8, 4.5, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brass Bicycle Bell (车铃) — vibrates rapidly when rung!
+        const bellShake = state.bellTimer > 0 ? Math.sin(state.elapsed * 72) * 2.2 * state.bellTimer : 0;
+        ctx.save();
+        ctx.translate(BELL.x + bellShake, BELL.y);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(-1.8, -2.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Expanding golden bell sound rings
+        for (const bw of bellWaves) {
+          if (bw.t < 0 || bw.t > 1) continue;
+          ctx.strokeStyle = `rgba(255, 220, 102, ${(1 - bw.t).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(BELL.x + 2, BELL.y - 4, 8 + bw.t * 36, -Math.PI * 0.85, Math.PI * 0.15);
+          ctx.stroke();
+        }
+
+        // ----------------------------------------------------------
+        // 6. WHITE PELICAN TORSO, TAIL, NECK, HEAD, BEAK & ELASTIC POUCH
+        // ----------------------------------------------------------
+        ctx.save();
+        ctx.translate(-26, -124 + bobY);
+        ctx.rotate(bodyPitch);
+
+        const featherWhite = lerpRGB([255, 254, 250], [218, 228, 242], pal.nightFactor * 0.35);
+        const featherShade = lerpRGB([224, 232, 238], [164, 178, 198], pal.nightFactor * 0.45);
+        const featherDark  = lerpRGB([194, 206, 218], [122, 138, 162], pal.nightFactor * 0.5);
+
+        // Fluffy white tail feathers (perked up behind saddle)
+        ctx.fillStyle = rgb(featherShade);
+        ctx.beginPath();
+        ctx.moveTo(-24, 6);
+        ctx.quadraticCurveTo(-52, 2, -56, -12);
+        ctx.quadraticCurveTo(-40, -10, -34, -18);
+        ctx.quadraticCurveTo(-44, -18, -46, -24);
+        ctx.quadraticCurveTo(-28, -20, -18, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Plump white pelican torso sitting naturally on saddle
+        ctx.fillStyle = rgb(featherWhite);
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 34, 25, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft belly shading contour
+        ctx.fillStyle = rgb(featherShade, 0.72);
+        ctx.beginPath();
+        ctx.ellipse(-4, 8, 26, 12, -0.15, 0, Math.PI);
+        ctx.fill();
+
+        // Cute red-and-gold Guiyang woven neck scarf fluttering in the breeze!
+        const scarfWave = Math.sin(state.elapsed * (state.boostTimer > 0 ? 18 : 10)) * 6;
+        ctx.fillStyle = '#d93829';
+        ctx.beginPath();
+        ctx.moveTo(4, -26);
+        ctx.quadraticCurveTo(-18, -24 + scarfWave * 0.5, -42, -16 + scarfWave);
+        ctx.lineTo(-39, -9 + scarfWave);
+        ctx.quadraticCurveTo(-16, -16 + scarfWave * 0.5, 8, -19);
+        ctx.closePath();
+        ctx.fill();
+
+        // Graceful curved S-neck rising to head
+        ctx.strokeStyle = rgb(featherWhite);
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(14, -18);
+        ctx.bezierCurveTo(26, -34, 16, -54, 28, -70);
+        ctx.stroke();
+
+        // Subtle neck shadow edge
+        ctx.strokeStyle = rgb(featherShade, 0.55);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(7, -18);
+        ctx.bezierCurveTo(18, -34, 9, -54, 21, -69);
+        ctx.stroke();
+
+        // Scarf collar wrap around base of neck
+        ctx.strokeStyle = '#d93829';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(7, -23);
+        ctx.quadraticCurveTo(16, -19, 25, -24);
+        ctx.stroke();
+
+        // Head & Signature Long Beak + Elastic Throat Pouch (长喙 + 大喉囊)
+        const headBob = state.pouchDisp * 0.16;
+        ctx.save();
+        ctx.translate(30, -74 + headBob);
+        ctx.rotate(state.mouthOpen * -0.08 + Math.sin(state.crankAngle * 2) * 0.025);
+
+        // Head plumage + signature wispy nape crest tufts
+        ctx.fillStyle = rgb(featherWhite);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15.5, 14, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        // Nape tufts
+        ctx.beginPath();
+        ctx.moveTo(-12, -6);
+        ctx.quadraticCurveTo(-24, -11, -21, -2);
+        ctx.quadraticCurveTo(-26, 2, -14, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pale yellow lore patch around eye
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.ellipse(5, -2, 6.5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive eye (blinks naturally!)
+        if (state.isBlinking) {
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(2, -2);
+          ctx.lineTo(8.5, -2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(5.5, -2.5, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(6.6, -3.6, 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // === LOWER MANDIBLE + BIG ELASTIC THROAT POUCH ===
+        // Spring-driven vertical sag & jiggle (`state.pouchDisp`)
+        const mouthAngle = state.mouthOpen * 0.34;
+        const jiggle = state.pouchDisp;
+        ctx.save();
+        ctx.translate(10, 4);
+        ctx.rotate(mouthAngle);
+
+        // Mouth interior (visible when open during honk!)
+        if (state.mouthOpen > 0.05) {
+          ctx.fillStyle = '#b94a3e';
+          ctx.beginPath();
+          ctx.moveTo(0, -3);
+          ctx.lineTo(66, -1);
+          ctx.quadraticCurveTo(36, 16 + jiggle * 0.6, 0, 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Big iconic golden-orange translucent throat pouch (大喉囊)
+        const pouchGrad = ctx.createLinearGradient(12, 0, 26, 30 + jiggle);
+        pouchGrad.addColorStop(0, '#fbb03b');
+        pouchGrad.addColorStop(0.55, '#f59e0b');
+        pouchGrad.addColorStop(1, '#ea7317');
+        ctx.fillStyle = pouchGrad;
+        ctx.beginPath();
+        ctx.moveTo(-6, 5);
+        ctx.bezierCurveTo(
+          8,  29 + jiggle * 1.15,   // Elastic bouncy pouch belly!
+          44, 28 + jiggle * 0.95,
+          68, 2
+        );
+        ctx.lineTo(0, -1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle pouch highlight & elastic crease lines
+        ctx.strokeStyle = 'rgba(255, 240, 196, 0.52)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(10, 12 + jiggle * 0.45);
+        ctx.quadraticCurveTo(30, 19 + jiggle * 0.72, 52, 8 + jiggle * 0.25);
+        ctx.stroke();
+
+        // Lower beak rim
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(69, 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // === UPPER MANDIBLE (Long Pelican Bill with Hooked Nail Tip) ===
+        ctx.save();
+        ctx.translate(10, 1);
+        ctx.rotate(-mouthAngle * 0.48);
+
+        const billGrad = ctx.createLinearGradient(0, -8, 72, 2);
+        billGrad.addColorStop(0, '#fde2b8');
+        billGrad.addColorStop(0.55, '#f9be7c');
+        billGrad.addColorStop(1, '#f08a4b');
+        ctx.fillStyle = billGrad;
+        ctx.beginPath();
+        ctx.moveTo(-2, -8);
+        ctx.quadraticCurveTo(36, -9, 72, -1);
+        // Characteristic downward hooked pelican beak tip!
+        ctx.quadraticCurveTo(75.5, 1.5, 72, 5.5);
+        ctx.quadraticCurveTo(68, 3.5, 65, 2);
+        ctx.lineTo(-1, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top ridge highlight on upper beak
+        ctx.strokeStyle = 'rgba(255, 252, 240, 0.7)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(2, -6);
+        ctx.quadraticCurveTo(35, -7, 67, -0.5);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore(); // end head
+        ctx.restore(); // end pelican torso
+
+        // ----------------------------------------------------------
+        // 7. NEAR CRANK + NEAR PELICAN LEG (in front of chainring!)
+        // ----------------------------------------------------------
+        drawPedalAndCrank(BB, P_near, footAngleNear, false);
+        drawPelicanLegAndFoot(hipNear, P_near, footAngleNear, false);
+
+        // ----------------------------------------------------------
+        // 8. NEAR WING (2-bone IK locked smoothly to handlebar grip!)
+        // ----------------------------------------------------------
+        // When bell rings, wingtip briefly flicks up to tap the brass bell!
+        const ringReach = smoothstep(0.55, 0.9, state.bellTimer);
+        const wingTargetX = lerp(HANDLE.x, BELL.x - 2, ringReach);
+        const wingTargetY = lerp(HANDLE.y, BELL.y - 3, ringReach);
+        const nearWingIK = solve2BoneIK(shoulderNear.x, shoulderNear.y, wingTargetX, wingTargetY, 27, 27, 1);
+
+        // Folded layered wing feathers curving along the upper arm
+        ctx.fillStyle = rgb(featherWhite);
+        ctx.strokeStyle = rgb(featherDark, 0.72);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(shoulderNear.x - 10, shoulderNear.y - 6);
+        ctx.quadraticCurveTo(nearWingIK.jx - 10, nearWingIK.jy + 14, nearWingIK.jx + 8, nearWingIK.jy + 4);
+        ctx.quadraticCurveTo(lerp(nearWingIK.jx, wingTargetX, 0.55), lerp(nearWingIK.jy, wingTargetY, 0.55) + 8, wingTargetX + 3, wingTargetY + 1);
+        ctx.quadraticCurveTo(lerp(nearWingIK.jx, wingTargetX, 0.45), lerp(nearWingIK.jy, wingTargetY, 0.45) - 6, shoulderNear.x + 8, shoulderNear.y - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Primary black-tipped white pelican flight feather accents!
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(nearWingIK.jx - 2, nearWingIK.jy + 2);
+        ctx.lineTo(nearWingIK.jx - 14, nearWingIK.jy + 8);
+        ctx.moveTo(nearWingIK.jx + 4, nearWingIK.jy + 1);
+        ctx.lineTo(nearWingIK.jx - 8, nearWingIK.jy + 6);
+        ctx.stroke();
+
+        // ----------------------------------------------------------
+        // 9. Boost Speed Lines & Cheerful Speech Bubble
+        // ----------------------------------------------------------
+        if (state.boostTimer > 0.15) {
+          const sa = clamp(state.boostTimer * 0.55, 0, 0.75);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${sa.toFixed(3)})`;
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 4; i++) {
+            const ly = -168 + i * 38;
+            const lx = -96 - ((state.elapsed * 320 + i * 55) % 90);
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx - 38 - i * 8, ly);
+            ctx.stroke();
+          }
+        }
+
+        if (state.bubbleTimer > 0 && state.bubbleText) {
+          const bAlpha = smoothstep(0, 0.25, state.bubbleTimer) * smoothstep(2.6, 2.35, state.bubbleTimer);
+          const bx = 56;
+          const by = -246 + bobY - (1 - bAlpha) * 8;
+
+          ctx.save();
+          ctx.globalAlpha = bAlpha;
+          ctx.font = '600 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+          const textW = ctx.measureText(state.bubbleText).width;
+          const padX = 15;
+          const bw = textW + padX * 2;
+          const bh = 36;
+
+          // Speech bubble card
+          ctx.fillStyle = pal.nightFactor > 0.5 ? 'rgba(255, 249, 235, 0.94)' : 'rgba(255, 255, 255, 0.95)';
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 4;
+          ctx.beginPath();
+          ctx.roundRect(bx - 16, by - bh, bw, bh, 14);
+          ctx.fill();
+
+          // Speech tail pointing toward beak
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.moveTo(bx + 2, by - 1);
+          ctx.lineTo(bx - 8, by + 11);
+          ctx.lineTo(bx + 15, by - 1);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#1f2937';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(state.bubbleText, bx - 16 + padX, by - bh / 2);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // Layer 6: Foreground Ginkgo Leaves, Tire Splashes & Guiyang Fine Rain
+      // ============================================================
+      function drawGinkgoLeaf(lf, pal) {
+        const sunnyVis = clamp(1 - state.rainMix * 0.72, 0.2, 1);
+        ctx.save();
+        ctx.translate(lf.x, lf.y);
+        ctx.rotate(lf.rot);
+        // 3D tumble squash
+        const tumble = 0.45 + 0.55 * Math.abs(Math.cos(state.elapsed * 2.2 + lf.swayPhase));
+        ctx.scale(1, tumble);
+
+        const col = lerpRGB([246, 198, 58], [168, 134, 52], pal.nightFactor * 0.65);
+        ctx.fillStyle = rgb(col, sunnyVis * 0.9);
+        const s = lf.size;
+
+        // Authentic notched fan-shaped ginkgo leaf
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.7);
+        ctx.lineTo(-s * 0.95, -s * 0.35);
+        ctx.quadraticCurveTo(-s * 0.5, -s * 0.95, -s * 0.1, -s * 0.72);
+        ctx.lineTo(0, -s * 0.42); // Center notch
+        ctx.lineTo(s * 0.1, -s * 0.72);
+        ctx.quadraticCurveTo(s * 0.5, -s * 0.95, s * 0.95, -s * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        // Delicate stem
+        ctx.strokeStyle = rgb(lerpRGB([192, 146, 36], [116, 94, 42], pal.nightFactor), sunnyVis * 0.85);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.7);
+        ctx.lineTo(0, s * 1.15);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawForegroundAtmosphere(pal) {
+        // Tire water splashes
+        for (const sp of tireSplashes) {
+          ctx.fillStyle = `rgba(218, 236, 250, ${(sp.life * 0.65).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 1.8 + sp.life * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Drifting golden ginkgo leaves
+        for (const lf of ginkgoLeaves) {
+          drawGinkgoLeaf(lf, pal);
+        }
+
+        // Guiyang fine drizzle ("贵阳微雨")
+        if (state.rainMix > 0.01) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (const drop of rainDrops) {
+            const alpha = (0.16 + drop.layer * 0.12) * state.rainMix;
+            ctx.strokeStyle = pal.nightFactor > 0.5
+              ? `rgba(196, 220, 248, ${alpha.toFixed(3)})`
+              : `rgba(232, 244, 255, ${(alpha * 1.15).toFixed(3)})`;
+            ctx.lineWidth = 0.8 + drop.layer * 0.45;
+            const slant = -drop.len * (0.24 + drop.layer * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x + slant, drop.y + drop.len);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Subtle atmospheric warm dawn/dusk vignette or misty rain veil
+        if (pal.ambientWarm > 0.25) {
+          const vg = ctx.createLinearGradient(0, 0, LW, 0);
+          vg.addColorStop(0, `rgba(255, 168, 92, ${(pal.ambientWarm * 0.08).toFixed(3)})`);
+          vg.addColorStop(0.5, 'rgba(255, 168, 92, 0)');
+          vg.addColorStop(1, `rgba(255, 138, 72, ${(pal.ambientWarm * 0.1).toFixed(3)})`);
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, LW, LH);
+        }
+      }
+
+      // ============================================================
+      // Main Render & Animation Loop
+      // ============================================================
+      function render() {
+        const pal = samplePalette(state.timePhase, state.rainMix);
+
+        ctx.save();
+        ctx.scale(dpr * viewScale, dpr * viewScale);
+
+        drawSky(pal);
+        drawKarstMountains(pal);
+        drawMidgroundLandmarks(pal);
+        drawRoadAndPuddles(pal);
+        drawPelicanAndBike(pal);
+        drawForegroundAtmosphere(pal);
+
+        ctx.restore();
+      }
+
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
