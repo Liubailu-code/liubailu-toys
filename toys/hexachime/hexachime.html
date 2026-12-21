@@ -112,12 +112,32 @@ main.reduce #lake *,#lake.bay-still * { transition:none!important;animation:none
 #board .hc-spot, #board .cell{
   position:absolute; width:20%; height:25%;
 }
+/* Shared ground plane below all scenery. Row order only applies to the
+   raised miniatures and their foreground stamps, never to an entire cell. */
 #board .hc-spot{pointer-events:none}
-#board .hc-trails{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;fill:none;stroke-linecap:round}
-.hc-channel{stroke-dasharray:6 7;animation:hc-channel 1.2s linear infinite}
-@keyframes hc-channel{to{stroke-dashoffset:-26}}
+#board .hc-tile{z-index:auto}
+#board .hc-spot>.hc-base{z-index:0}
+#board :is(.hc-joins,.hc-trails,.hc-responses,.hc-waterline,.hc-outline){
+  position:absolute;display:block;inset:0;width:100%;height:100%;overflow:visible;
+  pointer-events:none;stroke-linecap:round;stroke-linejoin:round
+}
+#board .hc-waterline{z-index:1}
+#board .hc-tile .hc-base{z-index:2;stroke-linejoin:round}
+#board .hc-joins{z-index:3}
+#board .hc-outline{z-index:4}
+#board :is(.hc-trails,.hc-responses){z-index:5}
+#board .hc-glade{z-index:var(--z)}
+#board .hc-mark{z-index:calc(var(--z) + 1)}
+#board .hc-pops{position:absolute;inset:0;z-index:21;pointer-events:none}
+.hc-channel{stroke-dasharray:3 9 8 12;animation:hc-channel 1.65s linear infinite}
+@keyframes hc-channel{to{stroke-dashoffset:-32}}
+.hc-transfer{animation:hc-current .68s ease-out both}
+.hc-transfer.hc-quick{animation-duration:.34s}
+@keyframes hc-current{0%{opacity:0}18%,46%{opacity:1}100%{opacity:0}}
+main.reduce :is(.hc-channel,.hc-transfer){animation:none}
+main.reduce .hc-transfer{display:none}
 #board .cell{
-  z-index:4; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  z-index:25; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
   background:transparent;min-width:0;min-height:0;touch-action:manipulation;
 }
 #board .cell:focus-visible{background:#fff4ae38;outline:0}
@@ -125,10 +145,12 @@ main.reduce #lake *,#lake.bay-still * { transition:none!important;animation:none
   content:"";position:absolute;inset:2%;background:#fff0be;
   clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 4%,4% 27%,4% 73%,50% 96%,96% 73%,96% 27%,50% 4%);
 }
-.hc-islet,.hc-tile,.hc-glade,.hc-base,.hc-links,.hc-mark,.hc-landscape,.hc-props{
+.hc-islet,.hc-tile,.hc-glade,.hc-base,.hc-mark,.hc-landscape,.hc-props{
   position:absolute; display:block; inset:0; width:100%;height:100%;overflow:visible;pointer-events:none;
 }
-.hc-tile,.hc-islet{z-index:1}
+.hc-islet{z-index:1}
+.hc-base{z-index:1}
+.hc-glade{z-index:2}
 .hc-mark{z-index:3}
 .hc-image{
   position:absolute;display:block;aspect-ratio:1;width:77%;left:11.5%;bottom:20%;
@@ -148,6 +170,13 @@ main.reduce #lake *,#lake.bay-still * { transition:none!important;animation:none
 .hc-boat{--tile-x:0%;--tile-y:100%}
 .hc-mulberry{--tile-x:50%;--tile-y:100%}
 .hc-loom{--tile-x:100%;--tile-y:100%}
+.hc-glade .hc-image.hc-ridge{
+  width:95%;left:2.5%;top:-3%;bottom:auto;
+  clip-path:polygon(0 0,100% 0,100% 32%,92% 34%,82% 35%,77% 37%,65% 39%,51% 42%,40% 46%,20% 49%,18% 51%,0 54%);
+}
+.hc-glade .hc-image.hc-ridge-near{width:86%;left:7%;top:25%}
+.hc-glade .hc-terrace-gap .hc-ridge-near{width:73%;left:10%;top:34%}
+.hc-terrace{position:absolute;inset:0;filter:drop-shadow(1px 2px .7px #0c322d95)}
 .hc-glade .hc-boat{animation:boat-float 4s var(--lag) ease-in-out infinite}
 @keyframes boat-float{0%,100%{translate:0 0}50%{translate:1.1% -2.6%}}
 .hc-glade .hc-splash{bottom:22%;left:12%;width:29%;animation-duration:2.6s}
@@ -180,23 +209,25 @@ main.reduce #lake *,#lake.bay-still * { transition:none!important;animation:none
 }
 .hc-ring-late{animation-delay:calc(var(--lag,0s) + .44s)}
 .hc-needles{position:absolute;top:12%;left:22%;width:60%;height:55%}
-.hc-ghost .hc-tile,.hc-ghost .hc-mark{transform:translateY(-4%)}
-.hc-ghost .hc-base,.hc-answer .hc-base{filter:drop-shadow(0 1.7px 1px #ffbf5388)}
-.hc-ghost .hc-glade{opacity:.85}
-.hc-spot{--span:.64s}
-.hc-quick{--span:.32s}
-.hc-hit :is(.hc-tile,.hc-mark){animation:hc-hop var(--span) ease-out both}
-.hc-drop :is(.hc-tile,.hc-mark){animation:hc-settle calc(var(--span)*.55) ease-out both}
-.hc-spot:is(.hc-hit,.hc-drop,.hc-inlay)::before{
-  content:"";position:absolute;inset:2% 3%;background:#ffeda6;
-  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transform:translateY(5%);z-index:1;
+.hc-spot-well ellipse:first-child{transform-origin:50px 52px;animation:hc-eddy 9s linear infinite}
+.hc-spot-gold path{animation:hc-flicker 2.8s ease-in-out infinite alternate}
+@keyframes hc-eddy{to{stroke-dashoffset:-39}}
+.hc-ghost .hc-glade{opacity:.87}
+main:not(.reduce) .hc-ghost .hc-glade{translate:0 -3%}
+.hc-drop .hc-glade{animation:hc-settle calc(var(--span)*.64) ease-out both}
+.hc-hit .hc-glade{animation:hc-nod calc(var(--span)*.84) ease-in-out both}
+@keyframes hc-settle{0%{translate:0 -5%}45%{translate:0 1.3%}72%{translate:0 -.52%}100%{translate:0 0}}
+@keyframes hc-nod{0%,100%{translate:0 0}32%{translate:0 -2.6%}70%{translate:0 .45%}}
+.hc-spot{--span:.62s}
+.hc-quick{--span:.31s}
+.hc-spot:is(.hc-hit,.hc-drop,.hc-inlay) .hc-flash{
   animation:hc-fade var(--span) ease-out both;
 }
 .hc-spot:is(.hc-hit,.hc-drop)::after{
-  content:"";position:absolute;z-index:2;left:-3%;bottom:0%;width:106%;height:40%;
+  content:"";position:absolute;z-index:0;left:-3%;bottom:0%;width:106%;height:40%;
   border-radius:50%;border:1.7px solid #ffe094;animation:hc-wake var(--span) ease-out both;
 }
-.hc-inlay .hc-mark path:first-child,.hc-hit .hc-mark path:first-child{
+.hc-inlay .hc-carve-line,.hc-hit .hc-carve-line{
   stroke-dasharray:300;animation:hc-carve var(--span) ease-out both;
 }
 .hc-hit .hc-lantern,.hc-hit .hc-sun,.hc-hit .hc-flameLight{animation:hc-flame var(--span) ease-out both}
@@ -210,31 +241,46 @@ main.reduce #lake *,#lake.bay-still * { transition:none!important;animation:none
   border-radius:80% 0 80% 0;animation:hc-fall var(--span) ease-out both;
 }
 .hc-hit .hc-needles:after{top:15%;left:26%;animation-delay:calc(var(--span)*.1)}
-.hc-hit .hc-field:before{
+.hc-hit .hc-field:not(.hc-ridge):before,.hc-hit .hc-terrace:before{
   content:"";position:absolute;inset:18% 4% 12%;background:linear-gradient(106deg,transparent 40%,#fff3a99e,transparent 58%) left center/320% 100%;
   clip-path:polygon(2% 63%,15% 25%,97% 4%,88% 87%,39% 94%);animation:hc-field calc(var(--span)*.85) ease-out both;
+}
+.hc-pop{
+  position:absolute;width:20%;text-align:center;font:700 clamp(11px,1.05vw,16px)/1.25 var(--song);
+  color:#fff6cf;text-shadow:0 1.5px 3px #041d22,0 0 6px #072930;white-space:nowrap;
+  transform:translateY(-18%);animation:hc-pop .62s cubic-bezier(.2,.8,.3,1) both;
+}
+.hc-pop-multAdd,.hc-pop-retrigger{color:#ffd884}
+.hc-pop-multMul,.hc-pop-gildConvert{color:#ffe89e}
+.hc-pop-formation{
+  color:#fff4c6;font-size:clamp(12px,1.12vw,17px);letter-spacing:.06em;
+}
+@keyframes hc-pop{
+  0%{opacity:0;transform:translateY(8%) scale(.82)}
+  22%{opacity:1;transform:translateY(-14%) scale(1.04)}
+  100%{opacity:0;transform:translateY(-44%) scale(.96)}
 }
 .hc-tiny{display:inline-block;width:1em;height:1em;position:relative;flex:none;vertical-align:middle}
 .hc-tiny .hc-image{left:0;top:0;width:100%;bottom:auto}
 .hc-tip{position:absolute;right:-5%;bottom:0;width:45%;height:44%}
+.hc-tiny-seal{
+  position:absolute;left:-4%;top:-2%;font:700 .34em/1.25 var(--song);font-style:normal;
+  padding:.08em .18em;color:#fff5d1;background:#b4381f;border:1px solid #ffe49c;
+}
 @keyframes hc-etched{0%,100%{opacity:0}38%{opacity:1}}
 @keyframes hc-flicker{0%,62%{opacity:.22}75%{opacity:.9}80%{opacity:.69}100%{opacity:.89}}
 @keyframes hc-smoke{17%{opacity:.44}60%{opacity:.15;transform:translate(145%,-100%) rotate(37deg) scale(1.68,.91)}100%{opacity:0;transform:translate(460%,-205%) scale(3,.64)}}
 @keyframes hc-reverse-smoke{17%{opacity:.44}60%{opacity:.15;transform:translate(-145%,-100%) rotate(-37deg) scale(1.68,.91)}100%{opacity:0;transform:translate(-460%,-205%) scale(3,.64)}}
 @keyframes hc-pad{0%{transform:translate(-1%,1%) rotate(-4deg)}60%{transform:translate(2%,.5%) rotate(2deg)}100%{transform:translate(1%,-1%) rotate(-2deg)}}
 @keyframes hc-water{0%,10%{opacity:0;transform:scale(.12)}19%{opacity:.88}65%,100%{opacity:0;transform:scale(1.6)}}
-@keyframes hc-hop{0%{transform:translateY(0)}23%{transform:translateY(-5%)}76%,100%{transform:translateY(0)}}
-@keyframes hc-settle{0%{transform:translateY(-10%)}50%{transform:translateY(2%)}100%{transform:translateY(0)}}
 @keyframes hc-wake{from{opacity:.89;transform:scale(.52)}to{opacity:0;transform:scale(1.28)}}
-@keyframes hc-fade{from{opacity:.95}to{opacity:0}}
+@keyframes hc-fade{from{opacity:.78}to{opacity:0}}
 @keyframes hc-carve{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
 @keyframes hc-fall{0%{opacity:0;transform:rotate(22deg)}12%{opacity:1}100%{opacity:0;transform:translate(370%,405%) rotate(140deg)}}
 @keyframes hc-field{to{background-position:100% 50%}}
 @keyframes hc-flame{0%{transform:scale(.5);opacity:.4}28%{transform:scale(1.94);opacity:1}100%{opacity:.5}}
-main.reduce :is(.hc-spot,.hc-islet,.card) *,main.reduce :is(.hc-spot,.hc-islet,.card) *::before,main.reduce :is(.hc-spot,.hc-islet,.card) *::after,
-main.reduce .hc-spot:before{animation:none!important}
-main.reduce :is(.hc-spot,.hc-islet) .hc-needles,main.reduce .hc-hit .hc-field:before,main.reduce .hc-spot:after{display:none}
-main.reduce .hc-ghost :is(.hc-tile,.hc-mark){transform:none}
+main.reduce :is(.hc-spot,.hc-islet,.card) *,main.reduce :is(.hc-spot,.hc-islet,.card) *::before,main.reduce :is(.hc-spot,.hc-islet,.card) *::after{animation:none!important}
+main.reduce :is(.hc-spot,.hc-islet) .hc-needles,main.reduce .hc-hit .hc-field:before,main.reduce .hc-spot:after,main.reduce .hc-pop{display:none}
 .card{display:block;position:relative;aspect-ratio:.83;container-type:inline-size;isolation:isolate}
 .hc-paper{
   display:block;position:absolute;inset:0;isolation:isolate;pointer-events:none;
@@ -265,12 +311,23 @@ main.reduce .hc-ghost :is(.hc-tile,.hc-mark){transform:none}
   background:linear-gradient(123deg,#fff2bb 2%,#edbd4b 21%,#ffdf77 55%,#ecc462 76%,#d19937 76.8%,#ffe498 93%);
   box-shadow:inset 0 -3.2cqw #895023;
 }
-.hc-gold .hc-print{border-color:#995220;background:#fff0b5ad}
+.hc-gold .hc-print{
+  border-color:#995220;background:#fff0b5ad;
+  clip-path:polygon(0 0,100% 0,100% 100%,15.6% 100%,0 84.5%);
+}
 .hc-print:after{
   content:"";position:absolute;inset:0;
   background:var(--lake) 45% 48%/280% 280%;mix-blend-mode:soft-light;opacity:.22;
 }
-.hc-coin{width:23%;height:19%;position:absolute;left:1%;bottom:31%}
+.hc-coin{width:22%;height:18%;position:absolute;left:3.5%;bottom:30.5%;z-index:2}
+.hc-seal{
+  position:absolute;right:4.5%;bottom:31%;z-index:2;
+  display:grid;place-items:center;width:18cqw;height:18cqw;
+  font:700 11.4cqw/1 var(--song);color:#fff6d5;background:#b7391e;
+  outline:1px solid #ffe7a3;outline-offset:-1.5px;transform:rotate(-3deg);
+}
+.hc-seal-coin,.hc-tiny-seal.hc-seal-coin{background:#ad6e16}
+.hc-seal-swift,.hc-tiny-seal.hc-seal-swift{background:#1c615d}
 .hc-fold{
   display:block;position:absolute;left:0;bottom:3%;width:19%;height:16%;
   clip-path:polygon(0 0,100% 100%,0 100%);background:linear-gradient(45deg,#a96122 38%,#f9cf61 40% 45%,#a85e23 48%);
@@ -286,8 +343,7 @@ main.reduce .hc-ghost :is(.hc-tile,.hc-mark){transform:none}
 .hc-silk{transform-origin:20px 11px;animation:hc-cloth 7s ease-in-out var(--lag,0s) infinite}
 @keyframes hc-cloth{0%,62%,100%{transform:skewX(0)}79%{transform:skewX(-12deg)}90%{transform:skewX(-4deg)}}
 .reduce .hc-spot:is(.hc-hit,.hc-inlay,.hc-drop):after{display:none}
-.reduce .hc-spot:is(.hc-hit,.hc-inlay,.hc-drop):before{opacity:.56}
-
+.reduce .hc-spot:is(.hc-hit,.hc-inlay,.hc-drop) .hc-flash{opacity:.48}
 
 :root{
   --rice:#fff0cd;--tide:#b0d2c4;--coin:#ffd08a;--ink:#103b40;--seal:#b6371e;
@@ -641,9 +697,10 @@ button.primary:active:not(:disabled){transform:translateY(2px)}
 .treasures{align-items:flex-start}
 .treasures:before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:linear-gradient(#815434,#d6ac64 40%,#63381f);clip-path:polygon(2% 5%,48% 30%,97% 1%,100% 60%,47% 89%,0 65%)}
 .treasures:after{content:"";position:absolute;top:0;right:8%;width:.61em;height:32%;background:#c74521;clip-path:polygon(6% 0,100% 3%,90% 97%,28% 70%,5% 100%)}
-.treasures .lot{gap:.1em;color:var(--rice);font-weight:600;width:38%}
+.treasures .lot{gap:.1em;color:var(--rice);font-weight:600;width:31%;text-align:center}
 .hook{position:relative;padding-top:2.55dvh;transform-origin:50% 0;animation:hang 6s ease-in-out infinite}
 .lot:nth-child(2) .hook{animation-delay:-2s}
+.lot:nth-child(3) .hook{animation-delay:-4.1s}
 .hook:before{content:"";position:absolute;top:0;left:47%;width:5%;height:33%;background:#de7634;border-left:2px solid #933820;z-index:-1}
 .hook .relicIcon{width:min(10dvh,9vw);height:auto;filter:drop-shadow(1px 3px #06191e69)}
 @keyframes hang{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.8deg)}}
@@ -695,11 +752,11 @@ button.primary:active:not(:disabled){transform:translateY(2px)}
  #invoice small{grid-column:1;grid-row:1;font-size:.83em;align-self:end}
  #invoice:has(small) h3{align-self:start}
  #invoice>.minorText,#invoice>p.emph{display:none}
- #shop footer{gap:.12em;padding-top:.6em}
+ #shop footer{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:.35em .5em;padding-top:.55em;align-items:center}
  #shop footer .ic:not(.dust .ic){display:none}
- #shop footer button{font-size:.9em;gap:.12em}
+ #shop footer button{font-size:.86em;gap:.12em;justify-self:start}
  #shop footer .dust{gap:0}
- #shop footer .primary{padding:.6em .85em;font-size:.97em}
+ #shop footer .primary{padding:.58em .75em;font-size:.92em;justify-self:end}
 }
 @media (max-height:710px) and (orientation:portrait){
  #shop{height:85%;bottom:1%}#market{gap:.28em}
@@ -856,9 +913,35 @@ main.reduce #dialog{animation:none}
 #dialog .textLink:not(.settings button){display:flex;margin:.5em auto -.35em}
 #dialog .choices button:not(.primary):hover,#dialog .textLink:hover{text-decoration:underline;text-underline-offset:.28em}
 #dialog .tabs{
-  display:flex;justify-content:center;align-items:center;gap:.7em;
-  margin:0 0 1.23em;
+  display:flex;justify-content:center;align-items:center;gap:.55em;flex-wrap:wrap;
+  margin:0 0 1.15em;
 }
+.charterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin-top:.6em}
+.charterCard{
+  display:flex;flex-direction:column;justify-content:space-between;gap:.45em;
+  padding:.9em 1em;border:1px solid #6b52305c;background:#fff8dc45;
+}
+.charterCard.chosen{border-color:#ad3a1d;background:#fff5cb7a;box-shadow:inset 0 0 0 1px #ad3a1d44}
+.charterHead{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:.85em;align-items:center}
+.charterThumb{display:block;position:relative;aspect-ratio:1/.884;isolation:isolate}
+.charterHead h3{font:700 1.16em/1.35 var(--song);margin:0 0 .2em}
+.charterHead h3 small{font-weight:600;font-size:.78em;color:var(--russet);margin-left:.35em}
+.charterCard p{margin:0;font-size:.92em;line-height:1.55}
+.charterCard .minorText{margin:.25em 0!important;font-size:.84em!important}
+.charterCard .choices{margin:.35em 0 0!important;justify-content:space-between;gap:.6em}
+.charterCard .choices .primary{padding:.55em 1em;font-size:.96em}
+.sysFolio h3{font:700 1.12em/1.4 var(--song);color:var(--russet);margin:1.05em 0 .25em}
+.sysFolio h3:first-child{margin-top:.1em}
+.sysFolio .note{align-items:flex-start}
+.sysFolio .note b{font-weight:500;max-width:74%;text-align:left;color:#234640}
+.craftList{display:flex;flex-direction:column;gap:.65em;margin-top:.8em}
+.craftOpt{
+  display:flex;align-items:center;justify-content:space-between;gap:1em;
+  padding:.65em .8em;border:1px solid var(--ink-edge);background:#fff9df47;
+}
+.craftOpt strong{font:700 1.06em var(--song);color:#143a3b}
+.craftOpt p{margin:.15em 0 0!important;font-size:.9em;text-align:left!important}
+.craftOpt .primary{flex:none;padding:.58em 1.05em;font-size:.95em}
 #dialog .tabs button{
   font:700 1.09em/1.4 var(--song);letter-spacing:.05em;
   padding:.49em 1.12em;position:relative;min-height:44px;isolation:isolate;
@@ -987,8 +1070,12 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
   #dialog #topic{font-size:1.35em;letter-spacing:.04em}
   #dialog>header{margin:0 .74em;gap:.1em;padding:.68em 0 .45em;grid-template-columns:44px minmax(0,1fr) 44px}
   #dialog #page{padding-top:.86em;padding-bottom:1.75em}
-  #dialog .tabs{gap:.27em;margin-bottom:.93em}
-  #dialog .tabs button{font-size:1em;padding:.39em .96em}
+  #dialog .tabs{gap:.24em;margin-bottom:.85em}
+  #dialog .tabs button{font-size:.95em;padding:.36em .78em}
+  .charterGrid{grid-template-columns:minmax(0,1fr);gap:.8em}
+  .craftOpt{flex-direction:column;align-items:stretch;gap:.55em}
+  .sysFolio .note{flex-direction:column;gap:.2em}
+  .sysFolio .note b{max-width:none}
   #dialog .gallery:not(.relicList){gap:.88em 4%;padding:0}
   #dialog .gallery:not(.relicList) button{width:30.65%;max-width:none}
   #dialog .relicList{grid-template-columns:repeat(3,minmax(0,1fr));padding:.6em .24em .58em}
@@ -1023,7 +1110,16 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
 
 
 /* Two inked impressions, aligned with the width of the title. */
-#modes{display:flex;justify-content:center;gap:.85em;margin-top:min(6.2dvh,3.6vw)}
+#charterPick{
+  margin:min(2.6dvh,1.6vw) auto 0;padding:.42em 1.05em;min-height:40px;
+  display:inline-flex;align-items:center;gap:.65em;
+  background:#062c34d8;border:1px solid #d9be836e;clip-path:var(--cut);
+  color:#f5e4bc;font:.95em var(--song);letter-spacing:.06em;
+}
+#charterPick b{color:var(--coin);font-weight:700}
+#charterPick small{color:var(--tide);font-size:.9em}
+#charterPick:hover,#charterPick:focus-visible{border-color:#f5c879;color:#fff5d6;transform:translateY(-1px)}
+#modes{display:flex;justify-content:center;gap:.85em;margin-top:min(2.5dvh,1.7vw)}
 #modes .primary{margin:0;font-size:clamp(15px,min(1.4vw,2.3dvh),25px);padding:.85em 1.15em;letter-spacing:.12em;gap:.5em}
 #modes .ic{width:1.6em;height:1.6em}
 #endless{color:#123d40}
@@ -1050,13 +1146,20 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
 .chartSpot{position:absolute;width:20%;height:25%}
 .chartSpot:empty{clip-path:polygon(50% 3%,98% 26%,98% 74%,50% 97%,2% 74%,2% 26%);background:#82b6a6a8}
 .chartSpot:empty:after{content:"";position:absolute;inset:3%;background:#215053;clip-path:inherit}
+.chartSpot.spot-well:empty{background:#9be8d8}
+.chartSpot.spot-well:empty:after{background:radial-gradient(#78d5c3 18%,#1f5758 72%)}
+.chartSpot.spot-gold:empty{background:#f7cb67}
+.chartSpot.spot-gold:empty:after{background:radial-gradient(#f5bd45 20%,#2c4f49 74%)}
+.chartSpot.spot-pier:empty{background:#e2b271}
+.chartSpot.spot-pier:empty:after{background:radial-gradient(#cf964e 20%,#254d4e 74%)}
 .routeCopy{display:flex;align-items:center;flex-direction:column;gap:.3em;padding:1em .3em}
 .routeCopy strong{display:flex;align-items:center;gap:.48em;font:700 1.42em var(--song);letter-spacing:.07em}
 .routeCopy strong .ic{width:1em;height:1em;color:var(--russet)}
 .routeCopy small{font-size:.9em;color:#5e6550}
 .routeCopy>span{font-size:.95em;color:var(--russet)}
 @media(orientation:portrait){
-  #modes{margin-top:3dvh;gap:.55em}
+  #charterPick{margin-top:1.4dvh;font-size:.88em;padding:.34em .88em;min-height:36px}
+  #modes{margin-top:1.5dvh;gap:.55em}
   #modes .primary{font-size:min(4.1vw,2.4dvh);padding:.75em 1.1em;letter-spacing:.07em}
   #ledger:has(#brief){top:12.8%}
   #brief{position:absolute;top:calc(-10.9dvh + 4px);left:3vw;max-width:calc(94vw - 185px);min-height:40px;margin:0 auto;line-height:1.28;font-size:.88em;gap:.48em;background:#082d33ed;padding:.32em .72em;clip-path:var(--cut)}
@@ -1307,6 +1410,85 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
     <path fill="#10343B" d="M15 15L20 16L19 18L16 18ZM24 15L30 13L29 17L25 18ZM19 20L24 20L21 23ZM17 40L29 42L29 51L24 50L24 48L27 48L27 44L23 43L22 51L19 50L20 43L17 43Z"/>
     <path fill="#E65023" d="M12 23L21 27L31 24L33 26L24 30L18 29L14 33L10 44L7 37L4 42L6 31L15 27ZM33 12L37 8L37 14L32 16Z"/>
   </symbol>
+  <symbol id="arch_plum" viewBox="0 0 64 64">
+    <title>桥头梅枝</title>
+    <path fill="#316763" d="M4 46Q32 19 60 46L58 58L46 58Q32 36 18 58L6 58Z"/>
+    <path fill="#95C5B0" d="M6 45Q32 21 58 45L54 49Q32 28 10 49Z"/>
+    <path fill="#FFF0BE" d="M10 44Q32 24 54 44Q32 28 10 44ZM28 31H36L35 37H29Z"/>
+    <path fill="#523222" d="M7 39L22 28L25 14L29 15L27 26L45 17L57 9L59 13L47 21L55 24L53 27L43 23L27 31L11 43Z"/>
+    <path fill="#C78A44" d="M9 39L23 28L26 16L27 27L46 18L56 11L44 21L26 30Z"/>
+    <g fill="#D84A27">
+      <circle cx="25" cy="12" r="5.5"/><circle cx="31" cy="14" r="4.8"/><circle cx="23" cy="18" r="4.6"/>
+      <circle cx="46" cy="15" r="5.2"/><circle cx="52" cy="17" r="4.5"/><circle cx="47" cy="21" r="4.5"/>
+      <circle cx="16" cy="27" r="4.2"/>
+    </g>
+    <g fill="#FFEAB3">
+      <circle cx="26" cy="15" r="2.4"/><circle cx="48" cy="17.5" r="2.3"/><circle cx="16" cy="27" r="1.7"/>
+      <path d="M19 59L45 58L35 61L24 61Z"/>
+    </g>
+  </symbol>
+  <symbol id="oar_lantern" viewBox="0 0 64 64">
+    <title>船头风灯</title>
+    <path fill="#754122" d="M10 54L48 6L53 10L16 58L7 61Z"/>
+    <path fill="#E5A64D" d="M11 53L49 7L51 9L14 55ZM5 57L17 44L22 48L11 61L4 60Z"/>
+    <path fill="#FFF0BC" d="M7 57L17 45L19 47L9 59ZM38 19L49 7L50 8L39 21Z"/>
+    <path fill="#B84122" d="M36 16H40V23H36ZM31 48H45L42 54L39 60L36 54L33 58Z"/>
+    <path fill="#1E5558" d="M25 24L38 20L51 24L49 46L38 50L27 46Z"/>
+    <path fill="#F9B949" d="M29 27L38 24L47 27L45 44L38 47L31 44Z"/>
+    <path fill="#FFF5C8" d="M33 29L38 27L43 29L42 42L38 44L34 42Z"/>
+    <path fill="#E05528" d="M38 30Q43 36 38 41Q33 36 38 30Z"/>
+    <path fill="#62B2A2" d="M18 56Q31 53 45 57L33 59ZM24 61L52 59L40 62Z"/>
+  </symbol>
+  <symbol id="silk_shuttle" viewBox="0 0 64 64">
+    <title>金丝梭</title>
+    <path fill="#C93F23" d="M12 45Q3 56 17 59Q31 61 43 52Q55 44 60 51Q51 62 34 61Q9 62 7 50Q6 43 12 45Z"/>
+    <path fill="#FFCA68" d="M13 47Q8 54 19 57Q33 58 46 50Q33 56 19 54Q11 52 13 47Z"/>
+    <path fill="#6A3320" d="M6 46Q17 20 58 8Q46 47 6 46Z"/>
+    <path fill="#C97B36" d="M8 44Q19 21 56 10Q43 43 8 44Z"/>
+    <path fill="#FFE9AD" d="M10 42Q21 23 53 12Q31 24 10 42Z"/>
+    <path fill="#174548" d="M19 36Q28 24 44 19Q36 34 19 36Z"/>
+    <path fill="#F6B646" d="M23 33L39 22L41 25L25 36ZM27 28L35 22L38 28L30 34Z"/>
+    <path fill="#FFF5C6" d="M26 31L38 23L39 24L27 33Z"/>
+  </symbol>
+  <symbol id="tea_stove" viewBox="0 0 64 64">
+    <title>红泥茶炉</title>
+    <path fill="#95D0BE" d="M28 11Q24 5 30 2Q28 7 32 10ZM37 13Q35 7 40 4Q38 9 41 12Z"/>
+    <path fill="#533528" fill-rule="evenodd" d="M21 21Q21 9 33 9Q45 9 44 21H40Q40 13 33 13Q25 13 25 21Z"/>
+    <path fill="#9D3E24" d="M16 24L23 19H43L49 25L44 33H21ZM12 22L20 23L19 28L11 25Z"/>
+    <path fill="#E37B3A" d="M22 21H42L45 26L41 32H23L19 26ZM29 16H37L39 20H27Z"/>
+    <path fill="#FFF0BC" d="M24 22H40L36 24H23ZM30 17H36V19H30Z"/>
+    <path fill="#762C1C" d="M14 33H50L53 45L46 57L48 62H41L39 58H25L23 62H16L18 57L11 45Z"/>
+    <path fill="#C9552D" d="M16 34H48L50 44L44 55H20L14 44Z"/>
+    <path fill="#1E282B" d="M23 43H41L39 51H25Z"/>
+    <path fill="#FFAE38" d="M26 49L29 44L32 48L36 43L39 49Z"/>
+    <path fill="#FFF4B8" d="M29 49L32 45L35 49ZM17 35H47L45 37H19Z"/>
+  </symbol>
+  <symbol id="courtyard_drum" viewBox="0 0 64 64">
+    <title>满庭花鼓</title>
+    <path fill="#B63920" d="M13 42L9 57L14 55L17 61L19 46ZM51 42L55 57L50 55L47 61L45 46Z"/>
+    <path fill="#8D3520" d="M18 9L46 9L58 25L52 45L32 51L12 45L6 25Z"/>
+    <path fill="#DF562C" d="M19 10L45 10L56 24L50 42L32 48L14 42L8 24Z"/>
+    <path fill="#F3C979" d="M21 12L43 12L52 24L45 38L32 43L19 38L12 24Z"/>
+    <path fill="#FFF3C8" d="M22 14L42 14L49 24L43 36L32 40L21 36L15 24Z"/>
+    <path fill="#25655C" d="M32 18L38 24L32 31L26 24ZM24 24L20 24L23 21ZM40 24L44 24L41 27Z"/>
+    <g fill="#FFE699">
+      <circle cx="13" cy="39" r="1.8"/><circle cx="22" cy="43" r="1.8"/><circle cx="32" cy="45" r="1.8"/><circle cx="42" cy="43" r="1.8"/><circle cx="51" cy="39" r="1.8"/>
+    </g>
+    <path fill="#5C3620" d="M36 46L59 56L57 60L34 50Z"/>
+    <circle cx="34" cy="47" r="5" fill="#F5B342" stroke="#7A3A1E" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="tide_pearl" viewBox="0 0 64 64">
+    <title>潮信明珠</title>
+    <path fill="#1E5D5C" d="M8 31Q10 9 32 7Q54 9 56 31L48 37L16 37Z"/>
+    <path fill="#6EB39E" d="M11 30Q14 12 32 10Q50 12 53 30L46 35H18Z"/>
+    <path fill="#174548" d="M32 11L30 33H34ZM21 14L24 33L26 33ZM43 14L40 33H38ZM14 21L20 34L22 34ZM50 21L44 34H42Z"/>
+    <path fill="#2B6E6B" d="M5 38Q17 32 32 34Q47 32 59 38Q52 55 32 57Q12 55 5 38Z"/>
+    <path fill="#A6D9C2" d="M9 39Q20 35 32 36Q44 35 55 39Q48 51 32 53Q16 51 9 39Z"/>
+    <circle cx="32" cy="34" r="11" fill="#F3AE3D"/>
+    <circle cx="32" cy="33.5" r="9.4" fill="#FFE69A"/>
+    <circle cx="29" cy="30.5" r="4.2" fill="#FFFDF0"/>
+    <path fill="#FFE69A" d="M6 55Q19 50 32 55Q45 60 58 54Q45 63 32 58Q19 54 6 55Z"/>
+  </symbol>
 </defs><defs>
 <symbol id="mini-bellflower" viewBox="0 0 32 32">
  <path fill="#F3A731" d="M14 7Q9 0 16 0Q23 0 18 7V3H14ZM3 21C11 17 4 6 15 6C28 5 22 14 29 21Q14 26 3 21Z"/>
@@ -1395,6 +1577,43 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
  <path fill="#D7542D" d="M17 23L25 21 24 27 17 29ZM4 21L11 24 11 28 4 26Z"/>
  <path fill="#16494B" d="M19 7L23 8 27 6 24 11 21 10ZM11 14L15 10 19 13Z"/>
 </symbol>
+<symbol id="mini-arch_plum" viewBox="0 0 32 32">
+ <path fill="#6EAE99" d="M2 23Q16 9 30 23L29 30H23Q16 18 9 30H3Z"/>
+ <path fill="#FFEDBA" d="M5 22Q16 11 27 22Q16 14 5 22Z"/>
+ <path fill="#7B3821" d="M3 19L12 13 14 5 16 6 15 12 28 5 29 8 15 15 5 22Z"/>
+ <circle cx="14" cy="6" r="4" fill="#D7542D"/><circle cx="24" cy="8" r="4" fill="#D7542D"/>
+ <circle cx="14" cy="6" r="1.6" fill="#FFEDBA"/><circle cx="24" cy="8" r="1.6" fill="#FFEDBA"/>
+</symbol>
+<symbol id="mini-oar_lantern" viewBox="0 0 32 32">
+ <path fill="#F3A731" d="M4 27L24 3 27 5 8 29 2 30Z"/>
+ <path fill="#16494B" d="M13 12L20 10 27 12 26 24 20 26 14 24Z"/>
+ <path fill="#FFEDBA" d="M16 14L20 12 24 14 23 22 20 24 17 22Z"/>
+ <path fill="#D7542D" d="M20 15L23 18 20 21 17 18ZM17 26H23L20 31Z"/>
+</symbol>
+<symbol id="mini-silk_shuttle" viewBox="0 0 32 32">
+ <path fill="#D7542D" d="M5 23Q1 29 10 30Q21 31 29 25Q20 29 10 27Q5 26 5 23Z"/>
+ <path fill="#F3A731" d="M3 23Q9 10 29 4Q23 24 3 23Z"/>
+ <path fill="#16494B" d="M9 18Q15 12 23 9Q19 17 9 18Z"/>
+ <path fill="#FFEDBA" d="M11 16L21 10 22 12 12 18Z"/>
+</symbol>
+<symbol id="mini-tea_stove" viewBox="0 0 32 32">
+ <path fill="none" stroke="#FFEDBA" stroke-width="2.2" d="M11 10Q11 4 17 4Q23 4 22 10"/>
+ <path fill="#D7542D" d="M8 12L12 9H22L25 13 22 17H11ZM7 17H25L27 23 23 30H9L5 23Z"/>
+ <path fill="#16494B" d="M11 21H21L20 26H12Z"/>
+ <path fill="#FFEDBA" d="M13 26L16 22 19 26ZM11 11H21L19 13H12Z"/>
+</symbol>
+<symbol id="mini-courtyard_drum" viewBox="0 0 32 32">
+ <path fill="#D7542D" d="M9 4H23L29 12 26 22 16 26 6 22 3 12ZM6 21L4 29 9 27ZM26 21L28 29 23 27Z"/>
+ <path fill="#FFEDBA" d="M11 7H21L25 12 22 19 16 22 10 19 7 12Z"/>
+ <path fill="#16494B" d="M16 9L20 13 16 17 12 13Z"/>
+ <path fill="#F3A731" d="M17 23L30 28 29 30 16 25Z"/><circle cx="17" cy="24" r="3" fill="#FFEDBA"/>
+</symbol>
+<symbol id="mini-tide_pearl" viewBox="0 0 32 32">
+ <path fill="#6EAE99" d="M4 15Q6 4 16 3Q26 4 28 15L24 18H8Z"/>
+ <path fill="#287F79" d="M2 19Q16 15 30 19Q26 28 16 29Q6 28 2 19Z"/>
+ <circle cx="16" cy="17" r="6.2" fill="#F3A731"/><circle cx="16" cy="16.8" r="5" fill="#FFEDBA"/>
+ <path fill="#FFEDBA" d="M3 28Q10 25 16 28Q22 31 29 27Q22 32 16 30Z"/>
+</symbol>
 </defs>
 <defs>
 <symbol id="i-port1" viewBox="0 0 56 44">
@@ -1447,6 +1666,7 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
 </symbol>
 <symbol id="i-deck" viewBox="0 0 66 64"><g fill="#1f504d" stroke="#ffe1a5" stroke-width="1.6"><path d="M5 23L40 14 60 45 22 60ZM7 18L45 11 61 40 22 55ZM10 13L47 6 59 36 21 49Z"/><path d="M15 16L44 10 54 34 23 44Z"/></g><path fill="#ffd086" d="M26 23L40 21 44 27 40 35 29 35 25 30Z"/><path d="M26 30L40 26M31 35L39 31" stroke="#0b393e" stroke-width="2"/></symbol>
 <symbol id="i-swap" viewBox="0 0 66 64"><path fill="#92bebb" d="M3 34Q8 14 31 12L28 6 43 14 30 24 31 17Q12 18 3 34Z"/><path fill="#f5c77a" d="M62 28Q57 49 35 50L36 56 22 48 35 39 34 45Q54 43 62 28Z"/><path fill="#ffdca1" d="M11 38C15 31 25 22 42 26L55 20 51 30 56 35 43 32Q31 43 21 40L25 36ZM33 26L34 21 41 26Z"/><path fill="#0b3134" d="M19 35L21 32 23 34 21 36ZM26 30L31 28 28 34Z"/></symbol>
+<symbol id="i-craft" viewBox="0 0 40 40"><path fill="#d8572a" d="M7 25L20 21L33 25V33L20 38L7 33Z"/><path fill="#ffd788" d="M9 24L20 20L31 24L20 28ZM14 14Q14 5 20 5Q26 5 26 14L23 22H17Z"/><path fill="#fff4c4" d="M18 8Q20 6 22 8L21 20H18Z"/></symbol>
 <symbol id="i-start" viewBox="0 0 40 40">
  <path fill="currentColor" fill-rule="evenodd" d="M1 20Q14 24 38 18L33 26L13 28L6 26ZM7 19Q8 9 16 8Q27 6 29 17L17 19Q13 7 10 20ZM16 10Q20 12 20 17L22 16Q20 11 16 10Z"/>
  <path fill="currentColor" d="M2 30L25 29L12 32ZM14 35L29 32L38 33ZM25 13L26 10L37 26L39 31L34 29L33 24Z"/>
@@ -1498,6 +1718,7 @@ main:not(.reduce) #dialog .specimen .relicIcon:has(use:is([href="#compass"],[hre
 </svg>
 </h1>
 <div class="wordmark">HEXACHIME</div>
+<button id="charterPick" data-do="charters" aria-label="选择启航船契"></button>
 <div id="modes">
 <button id="start" class="primary" data-do="start"><svg class="ic"><use href="#i-start"/></svg>八关游历</button>
 <button id="endless" class="primary" data-do="endless"><svg class="ic"><use href="#i-endless"/></svg>无尽模式</button>
@@ -1541,38 +1762,103 @@ const format=value=>Number(value).toLocaleString("en-US",{maximumFractionDigits:
 const compact=n=>n>=1e7?n.toExponential(2):format(n)
 const precise=n=>String(+n.toPrecision(14))
 const pick=list=>list[Math.floor(Math.random()*list.length)]
+
 const tiles = {
-  grove:{name:"松林",base:15,count:2,rule:"每邻一处松林或莲灯，双方各加 10 分。",detail:"相邻的松林和莲灯合计至少 3 格，倍率再加 0.5。"},
-  spring:{name:"清泉",base:10,count:2,rule:"每邻一格松林、稻田或莲灯，倍率加 0.4。",detail:"相邻的清泉与莲灯合计至少 2 格，倍率再加 1。莲灯能同时满足两条条件。"},
-  field:{name:"稻田",base:12,count:3,rule:"稻田与莲灯连成至少 2 格，整片每格加 15 分。",detail:"新放的这格也算。相隔数格的田，只要中间连得上就一起计分。"},
-  hamlet:{name:"村舍",base:15,count:3,rule:"每种邻居加 12 分，倍率加 0.3。",detail:"从右侧起顺时针数，每种只取第一格。莲灯在这里单独算一种。"},
-  windmill:{name:"水车",base:10,count:1,rule:"相邻的稻田与村舍各再发动一次。",detail:"再次发动不重领牌面分。以后在水车旁放下稻田或村舍，每架相邻水车让倍率加 0.5。"},
-  monolith:{name:"日纹碑",base:20,count:1,rule:"每邻一格描金地块，倍率乘 1.5，另计描金。再给至多两格描金。",detail:"从右侧起顺时针选普通邻格，描金保留到本关结束。新描金的格子这次不乘。"},
-  sanctuary:{name:"莲灯",base:25,count:0,rule:"邻格各加 10 分，并挂上灯彩。",detail:"本关内，这些格子每次回应再加 10 分。灯彩可以叠加。莲灯也能与松林、清泉、稻田和桑园呼应。"},
-  bridge:{name:"石桥",base:18,count:1,rule:"隔桥相望的邻格各加 20 分，每对让倍率加 0.6。",detail:"两格须紧邻石桥，且与桥同在一条直线上。地块种类不限，最多接通三对。"},
-  boat:{name:"乌篷船",base:14,count:1,rule:"沿六个方向隔水靠岸，每处加 18 分，途经每格空水让倍率加 0.5。",detail:"每个方向只看直线上第一处地块。紧挨船的地块会挡住水路，这个方向不得分。"},
-  mulberry:{name:"桑园",base:14,count:1,rule:"每邻一处稻田、桑园、清泉或莲灯，加 16 分。",detail:"只要邻近清泉或莲灯，倍率再加 0.8。随后棋盘上每座织坊让倍率加 0.5。"},
-  loom:{name:"织坊",base:16,count:1,rule:"每邻一座村舍加 14 分，倍率加 0.5。全盘每处桑园再加 24 分。",detail:"桑园按从上到下、从左到右的顺序回应。之后在任何位置种下桑园，每座织坊都让倍率加 0.5。"},
-  tea:{name:"茶肆",base:18,count:0,rule:"每邻一处村舍、石桥或乌篷船，加 20 分，得 1 文铜钱。",detail:"有两处或更多客源，本关再添 1 次换牌。同类客源也可叠加。"}
+  grove:{name:"松林",base:15,count:2,rule:"每邻一处松林或莲灯，双方各加 12 分，倍率加 0.2。",detail:"相邻的松林与莲灯合计至少 2 格，自身倍率再加 0.4。三格聚成三角还能触发三角成景。"},
+  spring:{name:"清泉",base:12,count:2,rule:"每邻一处松林、稻田、桑园、茶肆或莲灯，加 8 分，倍率加 0.4。",detail:"相邻至少 1 处清泉或莲灯（双泉汇流），自身倍率再加 0.8。莲灯能同时满足两条条件。"},
+  field:{name:"稻田",base:12,count:3,rule:"稻田与莲灯连成至少 2 格，整片每格加 15 分。",detail:"新放的这格也算。整片连通达 4 格及以上（丰收连畴），本步倍率再加 0.5。"},
+  hamlet:{name:"村舍",base:15,count:3,rule:"每种不同邻居加 14 分，倍率加 0.35。",detail:"从右侧起顺时针数，每种只取第一格（莲灯单独算一种）。汇齐至少 4 种邻居，结算倍率再乘 1.3。"},
+  windmill:{name:"水车",base:12,count:1,rule:"相邻的稻田、村舍、桑园与茶肆各再发动一次。",detail:"再次发动不重领牌面分与茶钱。以后在水车旁放下这四类地块，每架相邻水车让倍率加 0.6。"},
+  monolith:{name:"日纹碑",base:20,count:1,rule:"每邻一格已有描金，倍率乘 1.5 并触发描金；再给至多两格普通邻格描金。",detail:"从右侧起顺时针赋本关描金，每新描金一格加 10 分。新描金的格子本次不乘。"},
+  sanctuary:{name:"莲灯",base:25,count:0,rule:"邻格各加 12 分、倍率加 0.2，并挂上本关灯彩。",detail:"本关内挂有灯彩的格子每次回应再加 12 分，可叠加。莲灯可与松林、清泉、稻田和桑园同脉呼应。"},
+  bridge:{name:"石桥",base:18,count:1,rule:"隔桥同一直线的成对邻格各加 22 分，每对让倍率加 0.65。",detail:"若仅一端有岸，亦筑埠加 12 分、倍率加 0.2。以后补齐石桥对岸时，石桥会回响加 20 分、倍率加 0.5；乌篷船可穿桥拱通行。"},
+  boat:{name:"乌篷船",base:15,count:1,rule:"沿六向直线隔水靠岸，每处加 18 分，途经每格空水或桥拱让倍率加 0.5。",detail:"可穿过石桥拱洞，每穿一桥让该石桥回响加 15 分、倍率加 0.6。紧挨船的非石桥地块会挡住水路。"},
+  mulberry:{name:"桑园",base:15,count:1,rule:"每邻一处稻田、桑园、清泉或莲灯，加 16 分。",detail:"邻近清泉或莲灯，倍率再加 0.8。随后全盘每座织坊回应让倍率加 0.6。"},
+  loom:{name:"织坊",base:16,count:1,rule:"每邻一处村舍、茶肆或石桥加 16 分、倍率加 0.5；全盘每处桑园再加 24 分、倍率加 0.25。",detail:"桑园按从上到下、从左到右回应。以后在任何位置种下桑园，每座织坊都会隔水呼应。"},
+  tea:{name:"茶肆",base:18,count:0,rule:"每邻一处村舍、石桥、乌篷船或织坊，加 20 分、倍率加 0.3，得 1 文铜钱。",detail:"有两处或更多客源，本关再添 1 次换牌。同类客源也可叠加。"}
 }
 const types=Object.keys(tiles)
+
+const seals = {
+  echo:{name:"回音印",short:"回",rule:"落子时牌面基础分再计一次；在盘上每次被带动回应，倍率再加 0.35。"},
+  coin:{name:"招财印",short:"财",rule:"落子时额外加 15 分，并立得 2 文铜钱。"},
+  swift:{name:"流云印",short:"云",rule:"落子时倍率加 0.5，并返还 1 次换牌。"}
+}
+
+const charters = {
+  classic:{
+    name:"苇湾官渡",tag:"均衡百景",dust:4,extraSwaps:1,
+    deck:{field:3,hamlet:3,grove:2,spring:2,windmill:1,monolith:1,bridge:1,boat:1,mulberry:1,loom:1},
+    preset:[{type:"hamlet",seal:"echo"}],
+    rule:"盘上每满 3 种不同地块，落子起始倍率 +0.25；每关换牌 +1 次，带 4 文铜钱与回音印村舍。"
+  },
+  silk:{
+    name:"织锦画舫",tag:"蚕桑茶商",dust:3,extraSwaps:0,
+    deck:{mulberry:3,loom:2,tea:2,hamlet:3,spring:2,boat:2},
+    preset:[{type:"tea",seal:"coin"}],
+    rule:"落下桑园倍率 +0.2，落下织坊或茶肆倍率 +0.4；桑织隔水呼应时每次再 +0.2 倍率。自带招财印茶肆。"
+  },
+  gilded:{
+    name:"金石轻舟",tag:"描金碑林",dust:2,extraSwaps:0,
+    deck:{grove:3,spring:2,monolith:2,bridge:2,field:2,boat:1,hamlet:1},
+    preset:[{type:"grove",gilded:true}],
+    rule:"每关水面多生 1 处浮金浅滩；描金乘区提升 +0.1（乘 1.5，配双鱼玉佩乘 1.85）。自带描金松林。"
+  },
+  harvest:{
+    name:"丰年水排",tag:"连畴水车",dust:2,extraSwaps:0,
+    deck:{field:5,windmill:2,spring:2,hamlet:2,bridge:2,grove:1},
+    preset:[{type:"windmill",seal:"echo"}],
+    rule:"稻田连成 3 格及以上时每格再 +6 分（4 格以上结算再乘 1.2）；水车每次转动额外 +0.25 倍率。自带回音印水车。"
+  }
+}
+
+const spotTypes = {
+  well:{name:"涌流泉眼",short:"泉",rule:"落子于此，水脉回响加 15 分、倍率加 0.35（计 1 连击）。"},
+  gold:{name:"浮金浅滩",short:"金",rule:"普通牌落下当场化为本关描金并加 10 分（立即触发描金乘区）；已描金牌落下则倍率再乘 1.35。"},
+  pier:{name:"旧渡木桩",short:"埠",rule:"落子立得 2 文铜钱与 1 次换牌，并加 10 分（村舍、石桥、乌篷船或茶肆落此加 20 分）。"}
+}
+
+const formations = {
+  triad:{name:"三角成景",rule:"落子与相邻两格围成紧凑三角，且三格同脉（同种、莲灯自然同脉、泉车桥船水工或村茶织市井），每处加 18 分、倍率加 0.45。"},
+  crown:{name:"满庭回响",rule:"任意一格周围六邻全部摆满时触发：若中心有地块则该格回响加 28 分、倍率乘 1.35；若围住一格空水（曲水成湾）则加 24 分、倍率乘 1.3。"},
+  axis:{name:"长堤贯通",rule:"沿过湖心的三条五格主水道任一条摆满 5 格，触发长堤贯通加 35 分、倍率乘 1.35。"}
+}
+
 const relicData={
   bellflower:["檐铃","铃",9,"本步达到 4 连击，结算倍率加 1.5。"],
-  breeze_gear:["水轮轴","轴",11,"水车带动邻格、回应新牌时，各多发动一轮。"],
+  breeze_gear:["水轮轴","轴",11,"水车主动带动邻格、被动回应新牌时，各多发动一轮。"],
   dew_bottle:["青瓷露瓶","露",10,"放下清泉，随机一张普通牌从下关起永久描金。牌库全部描金时，本步倍率加 0.5。"],
   compass:["船家罗盘","岸",8,"落在最外圈，牌面分翻倍。相邻带来的加分照常计算。"],
   center_altar:["湖心灯台","心",11,"在正中一格落子，结算倍率乘 2.5。"],
-  harvest_scythe:["割稻镰","收",9,"稻田落下、连片计分或被水车带动时，各加 15 分。莲灯不领这份加分。"],
+  harvest_scythe:["割稻镰","收",9,"真实稻田落下、连片计分或被水车带动时，各加 15 分。"],
   minimalist:["山水折扇","扇",9,"牌库少于 16 张时，每少 1 张，起始倍率加 0.2。"],
   blueprint:["营造图","图",8,"手牌上限从 3 张增至 4 张。"],
-  stardust_glass:["铜钱串","钱",8,"每关可换牌 4 次。每换一次，得 2 文铜钱。"],
-  resonance_gem:["双鱼玉佩","玉",11,"每次触发描金，倍率从乘 1.4 提升至乘 1.75。"],
-  moss_lantern:["青竹提灯","灯",9,"放下松林时，每有一处相邻的松林或莲灯，倍率加 0.2。"],
-  mason_seal:["石匠印","印",10,"日纹碑最多给 3 格描金，每新描金一格加 15 分。"]
+  stardust_glass:["铜钱串","钱",8,"每关换牌次数加 2。每换一次牌，得 2 文铜钱。"],
+  resonance_gem:["双鱼玉佩","玉",11,"每次触发描金，乘区再提升 +0.35（默认从乘 1.4 升至乘 1.75）。"],
+  moss_lantern:["青竹提灯","灯",9,"放下松林时，每有一处相邻的松林或莲灯，倍率额外加 0.25。"],
+  mason_seal:["石匠印","印",10,"日纹碑最多给 3 格描金，且每新描金一格额外加 15 分。"],
+  arch_plum:["桥头梅枝","梅",9,"石桥接通或回响时每岸再加 15 分、倍率加 0.3；乌篷船穿过石桥时结算倍率乘 1.5。"],
+  oar_lantern:["船头风灯","航",10,"乌篷船每经过 1 格空水或桥拱，靠岸分再加 12；单步靠岸至少 2 处，结算倍率乘 1.4。"],
+  silk_shuttle:["金丝梭","梭",11,"桑园与织坊每次隔水呼应，倍率再加 0.35；盘上每有一处桑园，织坊落下结算倍率乘 1.15。"],
+  tea_stove:["红泥茶炉","炉",9,"茶肆每位客源额外给 1 文铜钱与 0.25 倍率；每持有 10 文铜钱，落子起始基础分加 8。"],
+  courtyard_drum:["满庭花鼓","鼓",10,"每次达成空间阵势（三角成景、满庭回响、长堤贯通），额外加 25 分且倍率乘 1.35。"],
+  tide_pearl:["潮信明珠","珠",10,"每关水面多生 1 处浮金浅滩与 1 处涌流泉眼；落在任意水脉灵眼上，结算倍率乘 1.3。"]
 }
+
 const places=['柳汀初见','石桥水埠','苇湾晚渡','窑火隔江','听松峡','雨过廊桥','望碑潭','八水归灯']
 const endings=['柳梢风起，铃响了。','桥那头，渔网收起来了。','船到苇湾，灯亮了。','隔着江，也望得见窑火。','听，松林里有鸟归巢。','雨停了，檐下还挂着一滴。','潭里的日纹亮了。','八处灯火都亮了。']
+const tides=[
+  {name:'春风拂柳',rule:'首步落子或落在涌流泉眼上，基础分加 10。'},
+  {name:'双岸潮平',rule:'放下石桥、清泉或稻田时，起始基础分加 6。'},
+  {name:'晚渡归舟',rule:'外圈落子或乌篷船成功靠岸，倍率各加 0.3。'},
+  {name:'隔岸窑火',rule:'单步达到 3 连击及以上，加 20 分、倍率加 0.4。'},
+  {name:'松涛回谷',rule:'放下松林、日纹碑或达成三角成景，结算倍率乘 1.25。'},
+  {name:'春雨添流',rule:'放下清泉、水车、石桥或乌篷船，倍率加 0.5。'},
+  {name:'古潭映金',rule:'盘上每有一格已描金地块，落子起始基础分加 6。'},
+  {name:'万家灯火',rule:'达成任意空间阵势或单步满 5 连击，结算倍率乘 1.3。'}
+]
 const placeFor=n=>places[(n-1)%8]
+const tideFor=n=>tides[(n-1)%8]
 const chapter=n=>n>8?'无尽 '+n:'第'+'一二三四五六七八'[n-1]+'关'
 
 function shuffled(cards) {
@@ -1583,9 +1869,11 @@ function shuffled(cards) {
   }
   return deck;
 }
-const targets = [120,260,520,950,1650,2800,4600,7500];
-const targetFor = ante => targets[ante-1] ?? 12600 + Math.round(37400*(1-.87**(ante-9))/100)*100;
-const rewardFor = ante => ante < 8 ? ante+6 : Math.min(20,ante+7);
+
+const targets = [160,350,680,1200,2050,3400,5500,8800];
+const targetFor = ante => targets[ante-1] ?? 13800 + Math.round(54200*(1-.85**(ante-9))/100)*100;
+const rewardFor = ante => ante < 8 ? ante+7 : Math.min(22,ante+8);
+
 const ROOT3=Math.sqrt(3), SQUASH=.86, TAU=Math.PI*2;
 const directions=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
 const cells=[];
@@ -1600,8 +1888,15 @@ for(let row=-2;row<=2;row++){
     coords.set(key,{col,row,dist,adjacent});
   }
 }
+const grandAxes=[
+  ['-2,0','-1,0','0,0','1,0','2,0'],
+  ['0,-2','0,-1','0,0','0,1','0,2'],
+  ['-2,2','-1,1','0,0','1,-1','2,-2']
+];
+
 const around=(board,key)=>coords.get(key).adjacent.filter(next=>board.has(next));
-const tagged=(tile,type)=>tile.type===type || (tile.type==="sanctuary" && ["grove","spring","field"].includes(type));
+const tagged=(tile,type)=>tile.type===type || (tile.type==="sanctuary" && ["grove","spring","field","mulberry"].includes(type));
+
 function cluster(board,start) {
   const queue=[start], seen=new Set(queue);
   for(const key of queue){
@@ -1614,51 +1909,141 @@ function cluster(board,start) {
   }
   return queue;
 }
-function resolve(board,card,key,relics,masterDeck,route=null){
+
+const waterCraftSet=new Set(["spring","windmill","bridge","boat"]);
+const marketSet=new Set(["hamlet","tea","loom"]);
+function sharesTriad(a,b,c){
+  const list=[a,b,c];
+  if(a.type===b.type && b.type===c.type) return true;
+  for(const eco of ["grove","spring","field","mulberry"]){
+    if(list.every(t=>tagged(t,eco))) return true;
+  }
+  if(list.every(t=>waterCraftSet.has(t.type))) return true;
+  if(list.every(t=>marketSet.has(t.type))) return true;
+  return false;
+}
+
+function buildCharterDeck(charterId='classic', makeCard=(type,gilded=false,seal=null)=>({type,gilded,seal})){
+  const spec=charters[charterId]||charters.classic;
+  const deck=[];
+  for(const [type,n] of Object.entries(spec.deck)){
+    for(let i=0;i<n;i++) deck.push(makeCard(type,false,null));
+  }
+  for(const mod of spec.preset||[]){
+    const target=deck.find(c=>c.type===mod.type && !c.gilded && !c.seal);
+    if(target){
+      if(mod.gilded) target.gilded=true;
+      if(mod.seal) target.seal=mod.seal;
+    }
+  }
+  return deck;
+}
+
+// Deterministic stage water topography (2–5 ley spots, avoiding pre-placed route landmarks).
+const stageSpotLayouts=[
+  [['1,0','well'],['-2,1','pier']],
+  [['1,-1','well'],['-1,1','well'],['0,1','gold']],
+  [['-1,0','gold'],['2,-1','pier'],['0,-2','well']],
+  [['1,-1','gold'],['-1,1','gold'],['0,0','well']],
+  [['0,-1','well'],['-1,1','gold'],['1,1','well']],
+  [['1,0','well'],['-1,0','well'],['0,2','pier']],
+  [['1,-1','gold'],['-1,0','gold'],['0,1','well']],
+  [['0,0','well'],['1,-1','gold'],['-1,1','gold'],['2,-2','pier']]
+];
+function stageSpots(ante=1, occupied=new Map(), relics=[], charterId='classic'){
+  const base=stageSpotLayouts[(Math.max(1,ante)-1)%stageSpotLayouts.length];
+  const turn=((Math.max(1,ante)-1)*2 + Math.floor((Math.max(1,ante)-1)/8))%6;
+  const rotateKey=k=>{
+    if(k==='0,0' || ante<=8 && !occupied.size) return k;
+    let {col:q,row:r}=coords.get(k);
+    for(let i=0;i<turn;i++){ const nq=-r, nr=q+r; q=nq; r=nr; }
+    return q+','+r;
+  };
+  const map=new Map();
+  const place=(prefer,kind)=>{
+    if(coords.has(prefer) && !occupied.has(prefer) && !map.has(prefer)){ map.set(prefer,kind); return; }
+    for(const k of cells){
+      if(k!=='0,0' && !occupied.has(k) && !map.has(k)){ map.set(k,kind); return; }
+    }
+  };
+  for(const [k,kind] of base) place(rotateKey(k),kind);
+  if(charterId==='gilded') place(rotateKey('0,-1'),'gold');
+  if(relics.includes('tide_pearl')){
+    place(rotateKey('-1,-1'),'gold');
+    place(rotateKey('1,1'),'well');
+  }
+  return map;
+}
+
+function resolve(board,card,key,relics,masterDeck,context=null){
   if (!coords.has(key) || board.has(key) || !card) return null;
-  const next=new Map(board), events=[], gildedTargets=[];
-  next.set(key,{...card,permBonus:0});
+  const ctx=context && typeof context==="object" && !context.factor ? context : {route:context||null};
+  const route=ctx.route||null;
+  const spots=ctx.spots||null;
+  const charter=ctx.charter||"classic";
+  const tide=!route && ctx.ante>=1 ? ((ctx.ante-1)%8)+1 : 0;
+  const wallet=Number.isFinite(ctx.dust)?ctx.dust:0;
+
+  const next=new Map(board), events=[], gildedTargets=[], completedFormations=[];
+  const spot=spots?.get?.(key)||null;
+  const landed={...card,permBonus:0};
+  next.set(key,landed);
+
   const has=id=>relics.includes(id);
   const neighbors=place=>around(next,place);
   const nearby=neighbors(key);
   const matches=type=>nearby.filter(place=>tagged(next.get(place),type));
   let base=0, mult=1, comboCount=0, dew=false, coins=0, swaps=0;
-  function emit(place,kind,delta,from=null,relicId=null,countsAsCombo=false,label=""){
+
+  function emit(place,kind,delta,from=null,relicId=null,countsAsCombo=false,label="",meta=null){
     if(kind==="base") base+=delta;
     if(kind==="multAdd") mult+=delta;
     if(kind==="multMul") mult*=delta;
     if(countsAsCombo) comboCount++;
     const colorKey=kind==="base"?"base":kind==="multAdd"?"mult":"gild";
     const amount=kind==="multMul"?"×"+format(delta):"+"+format(delta)+(kind==="multAdd"?"×":"");
-    events.push({key:place,from:from===place?null:from,kind,delta,label:label||amount,colorKey,relicId,countsAsCombo,afterBase:base,afterMult:mult});
+    const ev={key:place,from:from===place?null:from,kind,delta,label:label||amount,colorKey,relicId,countsAsCombo,afterBase:base,afterMult:mult};
+    if(meta) Object.assign(ev,meta);
+    events.push(ev);
+  }
+  function gildMult(){
+    return (has("resonance_gem")?1.75:1.4)+(charter==="gilded"?.1:0);
   }
   function gild(place){
     if(!next.get(place).gilded) return;
     const gem=has("resonance_gem");
-    emit(place,"multMul",gem?1.75:1.4,null,gem?"resonance_gem":null);
+    emit(place,"multMul",+(gildMult().toFixed(4)),null,gem?"resonance_gem":null);
   }
-  function finishNode(place) {
-    const bonus=next.get(place).permBonus;
+  function finishNode(place,triggerFrom=null) {
+    const tile=next.get(place);
+    const bonus=tile.permBonus;
     if(bonus) emit(place,"base",bonus);
+    if(triggerFrom && place!==key && tile.seal==="echo"){
+      emit(place,"multAdd",.35,triggerFrom,null,false,"",{sealId:"echo"});
+    }
     gild(place);
   }
-  // Award a single response even if a tile gives both points and a multiplier.
-  function respond(place,from,points,bonus=0){
-    emit(place,"base",points,from,null,true);
-    if(bonus) emit(place,"multAdd",bonus);
-    finishNode(place);
+  function respond(place,from,points,bonus=0,meta=null){
+    emit(place,"base",points,from,null,true,"",meta);
+    if(bonus) emit(place,"multAdd",bonus,from);
+    finishNode(place,from);
   }
   function harvest(place){
     if(has("harvest_scythe") && next.get(place).type==="field") emit(place,"base",15,null,"harvest_scythe");
   }
-  function field(place){
+  function field(place,allowCharterMult=false){
     harvest(place);
     const group=cluster(next,place);
     if(group.length<2) return;
+    const charterBonus=charter==="harvest" && group.length>=3 ? 6 : 0;
     for(const member of group){
-      emit(member,"base",15,place,null,true);
+      emit(member,"base",15+charterBonus,place,null,true);
       harvest(member);
-      finishNode(member);
+      finishNode(member,place);
+    }
+    if(group.length>=4) emit(place,"multAdd",.5);
+    if(allowCharterMult && charter==="harvest" && group.length>=4){
+      emit(place,"multMul",1.2,null,null,false,"",{charterName:charters.harvest.name});
     }
   }
   function hamlet(place){
@@ -1667,47 +2052,114 @@ function resolve(board,card,key,relics,masterDeck,route=null){
       const type=next.get(member).type;
       if(seen.has(type)) continue;
       seen.add(type);
-      respond(member,place,12,.3);
+      respond(member,place,14,.35);
     }
+    if(seen.size>=4) emit(place,"multMul",1.3);
   }
+  function mulberryPulse(place){
+    const local=neighbors(place);
+    for(const member of local){
+      const tile=next.get(member);
+      if(tile.type==="mulberry" || tagged(tile,"field") || tagged(tile,"spring")) respond(member,place,16);
+    }
+    if(local.some(p=>tagged(next.get(p),"spring"))) emit(place,"multAdd",.8);
+  }
+  function teaPulse(place,grantEconomy=true){
+    const stove=has("tea_stove");
+    let patrons=0;
+    for(const member of neighbors(place)){
+      if(!["hamlet","bridge","boat","loom"].includes(next.get(member).type)) continue;
+      respond(member,place,20,+(0.3+(stove?.25:0)).toFixed(4));
+      patrons++;
+      if(grantEconomy) coins+=1+(stove?1:0);
+    }
+    if(grantEconomy && patrons>=2) swaps+=1;
+  }
+
+  // Stage 1: Start passives (Relics, Charter Harmony, Wealth, Story Tides)
   const gear=has("breeze_gear");
-  if(has("minimalist") && masterDeck.length<16) emit(key,"multAdd",(16-masterDeck.length)*.2,null,"minimalist");
+  if(has("minimalist") && masterDeck.length<16) emit(key,"multAdd",+((16-masterDeck.length)*.2).toFixed(4),null,"minimalist");
+  if(charter==="classic"){
+    const distinct=new Set(Array.from(board.values(),t=>t.type)).size;
+    if(distinct>=3) emit(key,"multAdd",Math.floor(distinct/3)*.25,null,null,false,"",{charterName:charters.classic.name});
+  }
+  if(has("tea_stove") && wallet>=10) emit(key,"base",Math.floor(wallet/10)*8,null,"tea_stove");
+  if(tide===7){
+    const existingGilds=Array.from(board.values()).filter(t=>t.gilded).length;
+    if(existingGilds) emit(key,"base",existingGilds*6,null,null,false,"",{tideName:tides[6].name});
+  }
+  if(tide===1 && (board.size===0 || spot==="well")) emit(key,"base",10,null,null,false,"",{tideName:tides[0].name});
+  if(tide===2 && ["bridge","spring","field"].includes(card.type)) emit(key,"base",6,null,null,false,"",{tideName:tides[1].name});
+  if(tide===3 && coords.get(key).dist===2) emit(key,"multAdd",.3,null,null,false,"",{tideName:tides[2].name});
+  if(tide===6 && ["spring","windmill","bridge","boat"].includes(card.type)) emit(key,"multAdd",.5,null,null,false,"",{tideName:tides[5].name});
+
+  // Stage 2: Tile Landing, Card Seal, Water Spot & Own Gild
   const start=tiles[card.type].base;
   emit(key,"base",start);
   if(has("compass") && coords.get(key).dist===2) emit(key,"base",start,null,"compass");
-  gild(key);
+  if(card.seal==="echo") emit(key,"base",start,null,null,false,"",{sealId:"echo"});
+  if(card.seal==="coin"){ emit(key,"base",15,null,null,false,"",{sealId:"coin"}); coins+=2; }
+  if(card.seal==="swift"){ emit(key,"multAdd",.5,null,null,false,"",{sealId:"swift"}); swaps+=1; }
 
+  if(spot==="well"){
+    emit(key,"base",15,null,null,true,"",{spotKind:"well"});
+    emit(key,"multAdd",.35,null,null,false,"",{spotKind:"well"});
+  }else if(spot==="gold"){
+    if(!landed.gilded){
+      landed.gilded=true;
+      gildedTargets.push(key);
+      emit(key,"gildConvert",0,null,null,true,"浮金描金",{spotKind:"gold"});
+      emit(key,"base",10,null,null,false,"",{spotKind:"gold"});
+    }else{
+      emit(key,"multMul",1.35,null,null,true,"",{spotKind:"gold"});
+    }
+  }else if(spot==="pier"){
+    coins+=2; swaps+=1;
+    const bonus=["hamlet","bridge","boat","tea"].includes(card.type)?20:10;
+    emit(key,"base",bonus,null,null,true,"",{spotKind:"pier"});
+  }
+  gild(key);
+  if(charter==="silk" && ["mulberry","loom","tea"].includes(card.type)){
+    emit(key,"multAdd",card.type==="mulberry"?.2:.4,null,null,false,"",{charterName:charters.silk.name});
+  }
+
+  // Stage 3: Primary Tile Mechanism
+  let boatLandings=0;
   switch(card.type){
     case "grove":{
       const trees=matches("grove");
       for(const place of trees){
-        emit(place,"base",10,key,null,true);
-        finishNode(place);
-        emit(key,"base",10,place);
-        if(has("moss_lantern")) emit(key,"multAdd",.2,null,"moss_lantern");
+        emit(place,"base",12,key,null,true);
+        emit(place,"multAdd",.2,key);
+        finishNode(place,key);
+        emit(key,"base",12,place);
+        if(has("moss_lantern")) emit(key,"multAdd",.25,null,"moss_lantern");
       }
-      if(trees.length>=3) emit(key,"multAdd",.5);
+      if(trees.length>=2) emit(key,"multAdd",.4);
       break;
     }
     case "spring":
       for(const place of nearby){
         const tile=next.get(place);
-        if(!tagged(tile,"grove") && !tagged(tile,"field")) continue;
-        emit(place,"multAdd",.4,key,null,true);
-        finishNode(place);
+        if(!tagged(tile,"grove") && !tagged(tile,"field") && tile.type!=="mulberry" && tile.type!=="tea") continue;
+        respond(place,key,8,.4);
       }
-      if(matches("spring").length>=2) emit(key,"multAdd",1);
+      if(matches("spring").length>=1) emit(key,"multAdd",.8);
       break;
-    case "field": field(key); break;
+    case "field": field(key,true); break;
     case "hamlet": hamlet(key); break;
     case "windmill":{
-      const active=nearby.filter(place=>["field","hamlet"].includes(next.get(place).type));
+      const active=nearby.filter(place=>["field","hamlet","mulberry","tea"].includes(next.get(place).type));
       for(let round=0;round<(gear?2:1);round++){
         for(const place of active){
           emit(place,"retrigger",0,key,round?"breeze_gear":null,true,"再触发");
-          finishNode(place);
-          if(next.get(place).type==="field") field(place);
-          else hamlet(place);
+          if(charter==="harvest") emit(key,"multAdd",.25,null,null,false,"",{charterName:charters.harvest.name});
+          finishNode(place,key);
+          const t=next.get(place).type;
+          if(t==="field") field(place,false);
+          else if(t==="hamlet") hamlet(place);
+          else if(t==="mulberry") mulberryPulse(place);
+          else if(t==="tea") teaPulse(place,false);
         }
       }
       break;
@@ -1717,13 +2169,14 @@ function resolve(board,card,key,relics,masterDeck,route=null){
       for(const place of nearby){
         if(!next.get(place).gilded) continue;
         emit(place,"multMul",1.5,key,null,true);
-        finishNode(place);
+        finishNode(place,key);
       }
       const seal=has("mason_seal");
       for(const place of plain.slice(0,seal?3:2)){
         next.set(place,{...next.get(place),gilded:true});
         gildedTargets.push(place);
         emit(place,"gildConvert",0,key,null,true,"描金");
+        emit(place,"base",10,key);
         if(seal) emit(place,"base",15,null,"mason_seal");
       }
       break;
@@ -1731,68 +2184,183 @@ function resolve(board,card,key,relics,masterDeck,route=null){
     case "sanctuary":
       for(const place of nearby){
         const tile=next.get(place);
-        respond(place,key,10);
-        next.set(place,{...tile,permBonus:(tile.permBonus??0)+10});
+        respond(place,key,12,.2);
+        next.set(place,{...tile,permBonus:(tile.permBonus??0)+12});
       }
       break;
     case "bridge":{
-      // Visit endpoints clockwise. The second end completes the pair.
       const sides=coords.get(key).adjacent;
+      const plum=has("arch_plum");
+      let paired=0;
       for(const [i,place] of sides.entries()){
-        if(next.has(place) && next.has(sides[(i+3)%6])) respond(place,key,20,i>=3 ? .6 : 0);
+        if(next.has(place) && next.has(sides[(i+3)%6])){
+          paired++;
+          respond(place,key,22,i>=3 ? .65 : 0);
+          if(plum){
+            emit(place,"base",15,key,"arch_plum");
+            emit(place,"multAdd",.3,key,"arch_plum");
+          }
+        }
+      }
+      if(!paired && nearby.length){
+        respond(nearby[0],key,12,.2);
       }
       break;
     }
-    case "boat":
+    case "boat":{
+      const lantern=has("oar_lantern"), plum=has("arch_plum");
+      let crossedBridge=false;
       for(const [i,first] of coords.get(key).adjacent.entries()){
         let place=first, water=0;
-        while(coords.has(place) && !next.has(place)){
-          water++;
-          place=coords.get(place).adjacent[i];
+        const arches=[];
+        while(coords.has(place)){
+          if(!next.has(place)){
+            water++;
+            place=coords.get(place).adjacent[i];
+            continue;
+          }
+          if(next.get(place).type==="bridge"){
+            arches.push(place);
+            water++;
+            place=coords.get(place).adjacent[i];
+            continue;
+          }
+          break;
         }
-        if(water && next.has(place)) respond(place,key,18,water*.5);
+        if(water && coords.has(place) && next.has(place)){
+          boatLandings++;
+          for(const arch of arches){
+            crossedBridge=true;
+            respond(arch,key,15,.6,{archPass:true});
+          }
+          respond(place,key,18+(lantern?water*12:0),water*.5);
+        }
       }
+      if(crossedBridge && plum) emit(key,"multMul",1.5,null,"arch_plum");
+      if(boatLandings>=2 && lantern) emit(key,"multMul",1.4,null,"oar_lantern");
+      if(boatLandings>0 && tide===3) emit(key,"multAdd",.3,null,null,false,"",{tideName:tides[2].name});
       break;
+    }
     case "mulberry":
-      for(const place of nearby){
-        const tile=next.get(place);
-        if(tile.type==="mulberry" || tagged(tile,"field") || tagged(tile,"spring")) respond(place,key,16);
-      }
-      if(matches("spring").length) emit(key,"multAdd",.8);
+      mulberryPulse(key);
       for(const place of cells){
         if(next.get(place)?.type!=="loom") continue;
-        emit(place,"multAdd",.5,key,null,true);
-        finishNode(place);
+        emit(place,"multAdd",.6,key,null,true);
+        if(has("silk_shuttle")) emit(place,"multAdd",.35,key,"silk_shuttle");
+        if(charter==="silk") emit(place,"multAdd",.2,key,null,false,"",{charterName:charters.silk.name});
+        finishNode(place,key);
       }
       break;
     case "tea":
+      teaPulse(key,true);
+      break;
+    case "loom":{
       for(const place of nearby){
-        if(!["hamlet","bridge","boat"].includes(next.get(place).type))continue;
-        respond(place,key,20);
-        coins++;
+        if(["hamlet","tea","bridge"].includes(next.get(place).type)) respond(place,key,16,.5);
       }
-      if(coins>=2)swaps=1;
-      break;
-    case "loom":
-      for(const place of matches("hamlet")) respond(place,key,14,.5);
+      let mulberries=0;
       for(const place of cells){
-        if(next.get(place)?.type==="mulberry") respond(place,key,24);
+        if(next.get(place)?.type!=="mulberry") continue;
+        mulberries++;
+        respond(place,key,24,.25);
+        if(has("silk_shuttle")) emit(place,"multAdd",.35,key,"silk_shuttle");
+        if(charter==="silk") emit(place,"multAdd",.2,key,null,false,"",{charterName:charters.silk.name});
+      }
+      if(mulberries && has("silk_shuttle")){
+        emit(key,"multMul",+(1.15**mulberries).toFixed(6),null,"silk_shuttle");
       }
       break;
+    }
   }
-  if(card.type==="field" || card.type==="hamlet"){
+
+  // Stage 4: Passive Neighbor Responses (Waterwheels & Stone Bridges)
+  if(["field","hamlet","mulberry","tea"].includes(card.type)){
     for(const place of nearby){
       if(next.get(place).type!=="windmill") continue;
       for(let round=0;round<(gear?2:1);round++){
-        emit(place,"multAdd",.5,key,round?"breeze_gear":null,true);
-        finishNode(place);
+        emit(place,"multAdd",.6,key,round?"breeze_gear":null,true);
+        if(charter==="harvest") emit(place,"multAdd",.25,key,null,false,"",{charterName:charters.harvest.name});
+        finishNode(place,key);
       }
     }
   }
+  if(card.type!=="bridge"){
+    const adj=coords.get(key).adjacent;
+    const plum=has("arch_plum");
+    for(let i=0;i<6;i++){
+      const mid=adj[i];
+      if(!coords.has(mid) || next.get(mid)?.type!=="bridge") continue;
+      const opp=coords.get(mid).adjacent[i];
+      if(coords.has(opp) && next.has(opp)){
+        respond(mid,key,20,.5,{bridgeSpan:[key,opp]});
+        if(plum){
+          emit(mid,"base",15,key,"arch_plum");
+          emit(mid,"multAdd",.3,key,"arch_plum");
+        }
+      }
+    }
+  }
+
+  // Stage 5: Hex Spatial Formations (三角成景 / 满庭回响 / 长堤贯通)
+  const adj=coords.get(key).adjacent;
+  let triadCount=0;
+  for(let i=0;i<6 && triadCount<2;i++){
+    const a=adj[i], b=adj[(i+1)%6];
+    if(next.has(a) && next.has(b) && sharesTriad(landed,next.get(a),next.get(b))){
+      triadCount++;
+      completedFormations.push({kind:"triad",name:"三角成景",cells:[key,a,b]});
+      emit(key,"base",18,null,null,true,"",{formation:"三角成景"});
+      emit(key,"multAdd",.45,null,null,false,"",{formation:"三角成景"});
+    }
+  }
+  for(const center of [key,...adj]){
+    if(!coords.has(center) || coords.get(center).dist>1) continue;
+    const ringKeys=coords.get(center).adjacent;
+    const beforeFull=ringKeys.every(p=>board.has(p));
+    const afterFull=ringKeys.every(p=>next.has(p));
+    if(!beforeFull && afterFull){
+      if(next.has(center)){
+        completedFormations.push({kind:"crown",name:"满庭回响",cells:[center,...ringKeys]});
+        emit(center,"base",28,key,null,true,"",{formation:"满庭回响"});
+        emit(center,"multMul",1.35,key,null,false,"",{formation:"满庭回响"});
+        finishNode(center,key);
+      }else{
+        completedFormations.push({kind:"crown",name:"曲水成湾",cells:[center,...ringKeys]});
+        emit(key,"base",24,null,null,true,"",{formation:"曲水成湾"});
+        emit(key,"multMul",1.3,null,null,false,"",{formation:"曲水成湾"});
+      }
+    }
+  }
+  for(const line of grandAxes){
+    if(line.includes(key) && line.every(p=>next.has(p))){
+      completedFormations.push({kind:"axis",name:"长堤贯通",cells:line});
+      emit(key,"base",35,null,null,true,"",{formation:"长堤贯通"});
+      emit(key,"multMul",1.35,null,null,false,"",{formation:"长堤贯通"});
+    }
+  }
+  if(completedFormations.length && has("courtyard_drum")){
+    for(let i=0;i<completedFormations.length;i++){
+      emit(key,"base",25,null,"courtyard_drum");
+      emit(key,"multMul",1.35,null,"courtyard_drum");
+    }
+  }
+
+  // Stage 6: Closing Relics, Story Tides & Endless Routes
   if(card.type==="spring" && has("dew_bottle")){
     dew=masterDeck.some(tile=>!tile.gilded);
     if(dew) emit(key,"dew",0,null,"dew_bottle",false,"晨露");
     else emit(key,"multAdd",.5,null,"dew_bottle");
+  }
+  if(spot && has("tide_pearl")) emit(key,"multMul",1.3,null,"tide_pearl");
+  if(tide===4 && comboCount>=3){
+    emit(key,"base",20,null,null,false,"",{tideName:tides[3].name});
+    emit(key,"multAdd",.4,null,null,false,"",{tideName:tides[3].name});
+  }
+  if(tide===5 && (["grove","monolith"].includes(card.type) || completedFormations.some(f=>f.kind==="triad"))){
+    emit(key,"multMul",1.25,null,null,false,"",{tideName:tides[4].name});
+  }
+  if(tide===8 && (completedFormations.length>0 || comboCount>=5)){
+    emit(key,"multMul",1.3,null,null,false,"",{tideName:tides[7].name});
   }
   if(key==="0,0" && has("center_altar")) emit(key,"multMul",2.5,null,"center_altar");
   if(comboCount>=4 && has("bellflower")) emit(key,"multAdd",1.5,null,"bellflower");
@@ -1802,14 +2370,15 @@ function resolve(board,card,key,relics,masterDeck,route=null){
       emit(key,"multMul",craft.times**comboCount);
       events.at(-1).craftName=craft.name;
     }
-    const factor=route.factor({key,card,nearby,next,board,comboCount});
+    const factor=route.factor({key,card,nearby,next,board,comboCount,formations:completedFormations});
     if(factor>1){
       emit(key,"multMul",factor);
       events.at(-1).routeName=route.name;
     }
   }
-  return {next,events,finalBase:base,finalMult:mult,finalScore:roundScore(base*mult),comboCount,gildedTargets,dew,coins,swaps};
+  return {next,events,finalBase:base,finalMult:mult,finalScore:roundScore(base*mult),comboCount,gildedTargets,dew,coins,swaps,spot,formations:completedFormations};
 }
+
 function refill(){
   while(state.hand.length<(owns("blueprint")?4:3)){
     if(!state.draw.length){
@@ -1828,17 +2397,20 @@ function recycle(){
 }
 function rollShelf(){
   const available=shuffled(Object.keys(relicData).filter(id=>!owns(id)));
-  state.offers=available.slice(0,2).map(id=>({id,price:relicData[id][2]}));
+  state.offers=available.slice(0,3).map(id=>({id,price:relicData[id][2]}));
   const common=["grove","spring","field","hamlet","mulberry"];
   const rare=types.filter(type=>!common.includes(type));
   const offered=[pick(rare),pick(common)];
-  const group=Math.random()<Math.min(.74,.21+state.ante*.075)?rare:common;
+  const group=Math.random()<Math.min(.76,.24+state.ante*.075)?rare:common;
   offered.push(pick(group.filter(type=>!offered.includes(type))));
   const guaranteed=state.ante>=3?pick(offered):null;
+  const sealKeys=Object.keys(seals);
+  const sealPick=state.ante>=3 && Math.random()<Math.min(.75,.22+state.ante*.08)?pick(offered):null;
   state.supplies=shuffled(offered).map(type=>{
-    const gilded=type===guaranteed || Math.random()<Math.min(.65,.13+.049*state.ante);
-    const price=(type==="sanctuary"?9:rare.includes(type)?6:4)+(gilded?3:0);
-    return {type,gilded,price};
+    const gilded=type===guaranteed || Math.random()<Math.min(.65,.14+.05*state.ante);
+    const seal=type===sealPick?pick(sealKeys):null;
+    const price=(type==="sanctuary"?9:rare.includes(type)?6:4)+(gilded?3:0)+(seal?2:0);
+    return {type,gilded,seal,price};
   });
 }
 // Snap only half points within a handful of ULPs. Never round intermediate multipliers.
@@ -1849,52 +2421,57 @@ function roundScore(value){
 
 ;
 // Chapter requests pay only once, when the crossing succeeds. All checks use
-// the resolved board so the last move and temporary gilding count as well.
-const requestBonus=4
+// the resolved board so the last move, formations and temporary gilding count.
+const requestBonus=5
 const requests=[
   ['三景成村','摆出三种地块','村舍会回应不同种类的邻居，试着让它接住前两张牌。','hamlet',
     ({r})=>new Set(Array.from(r.next.values(),t=>t.type)).size>=3],
-  ['石桥通岸','石桥接通两岸','先摆两格，中间留一格空水。把石桥放在空格上，让一对邻居隔桥相望。','bridge',
-    ({card,r})=>card.type==='bridge'&&r.comboCount>=2],
-  ['隔水行舟','乌篷船隔水靠岸','把乌篷船和岸上的地块摆在同一直线上，中间至少留一个空格。','boat',
-    ({card,r})=>card.type==='boat'&&r.comboCount>0],
-  ['桑丝入坊','建好桑园和织坊','两者可以远隔水面，织坊靠着村舍还能再添分。','loom',
-    ({r})=>['mulberry','loom'].every(type=>Array.from(r.next.values()).some(t=>t.type===type))],
-  ['金映松间','三格描金','把日纹碑摆在普通地块旁。牌库自带的描金和本关新添的都算。','monolith',
+  ['通岸成景','石桥通岸或达成三角成景','在两格之间架起石桥，或让三格同脉地块围成紧凑三角。','bridge',
+    ({card,r})=>(card.type==='bridge'&&r.comboCount>=2)||Boolean(r.formations?.some(f=>f.kind==='triad'))],
+  ['隔水扬帆','乌篷船靠岸或灵眼二连击','让乌篷船隔水望岸（可穿石桥），或在水脉灵眼上触发至少 2 连击。','boat',
+    ({card,r})=>(card.type==='boat'&&r.comboCount>0)||(Boolean(r.spot)&&r.comboCount>=2)],
+  ['锦绣连脉','桑织同盘或单步四连击','在湖上兼建桑园与织坊，或达成满庭/长堤，或单步触发 4 连击。','loom',
+    ({r})=>['mulberry','loom'].every(type=>Array.from(r.next.values()).some(t=>t.type===type))||
+      Boolean(r.formations?.some(f=>f.kind!=='triad'))||r.comboCount>=4],
+  ['金映松间','盘上三格描金','善用浮金浅滩、日纹碑或自带描金牌，让盘上同时有至少 3 格描金。','monolith',
     ({r})=>Array.from(r.next.values()).filter(t=>t.gilded).length>=3],
-  ['廊下听铃','单步六连击','试着用水车同时带动相邻的村舍与成片稻田。','windmill',
+  ['廊下听铃','单步六连击','用水车同时带动相邻的稻田、村舍、桑园或茶肆，掀起长链回响。','windmill',
     ({r})=>r.comboCount>=6],
-  ['远岸拾光','外圈单步满 300 分','在棋盘最外圈落子，借助船家罗盘或描金邻居把这一步推过 300 分。','boat',
-    ({k,r})=>coords.get(k).dist===2&&r.finalScore>=300],
-  ['八声归渡','单步八连击','让莲灯连接两片稻田，再放下水车带动整片田地。','sanctuary',
+  ['远岸拾光','外圈单步满 400 分','在最外圈水格落子，借助船家罗盘、水脉灵眼或描金邻居推高得分。','boat',
+    ({k,r})=>coords.get(k).dist===2&&r.finalScore>=400],
+  ['八声归渡','单步八连击','让莲灯串联成片稻田或围出满庭回响，再由水车一举引动八声风铃。','sanctuary',
     ({r})=>r.comboCount>=8]
 ]
-const metRequest=(n,p)=>requests[n-1][4](p)
+const metRequest=(n,p)=>requests[(n-1)%requests.length][4](p)
 
 // A route supplies two local landmarks, not cards. The route bonus runs
 // after all the ordinary events and is also included in the itemized preview.
 const waterways=[
-  {name:'湖心渡',condition:'落在正中',times:2,land:['field','hamlet'],spots:[0,3],
+  {name:'湖心渡',condition:'落在正中',times:2.2,land:['field','hamlet'],spots:[0,3],
     test:({key})=>key==='0,0'},
   {name:'柳岸汀',condition:'落在外圈',times:1.6,land:['spring','grove'],spots:[1,5],
     test:({key})=>coords.get(key).dist===2},
   {name:'桑梓浦',condition:'落下桑园、织坊或村舍',times:1.8,land:['mulberry','hamlet'],spots:[0,4],
     test:({card})=>['mulberry','loom','hamlet'].includes(card.type)},
-  {name:'白鹭洲',condition:'落子时至多一邻格',times:2.5,land:['bridge','spring'],spots:[6,9],
+  {name:'白鹭洲',condition:'落子时至多一邻格',times:2.4,land:['bridge','spring'],spots:[6,9],
     test:({nearby})=>nearby.length<=1},
-  {name:'稻香浜',condition:'落在稻田或水车旁',times:1.6,land:['windmill','field'],spots:[2,1],
+  {name:'稻香浜',condition:'落在稻田或水车旁',times:1.65,land:['windmill','field'],spots:[2,1],
     test:({nearby,next})=>nearby.some(k=>['field','windmill'].includes(next.get(k).type))},
-  {name:'听潮湾',condition:'单步满五连击',times:1.6,land:['field','sanctuary'],spots:[4,3],
+  {name:'听潮湾',condition:'单步满五连击',times:1.7,land:['field','sanctuary'],spots:[4,3],
     test:({comboCount})=>comboCount>=5},
-  {name:'双溪口',condition:'落子时恰有两邻格',times:2.2,land:['boat','monolith'],spots:[1,3],
+  {name:'双溪口',condition:'落子时恰有两邻格',times:2.1,land:['boat','monolith'],spots:[1,3],
     test:({nearby})=>nearby.length===2},
-  {name:'莲灯埠',condition:'落在描金格旁',times:1.5,land:['sanctuary','mulberry'],spots:[0,8],
-    test:({nearby,board})=>nearby.some(k=>board.get(k).gilded)}
+  {name:'莲灯埠',condition:'落在已描金格旁',times:1.55,land:['sanctuary','mulberry'],spots:[0,8],
+    test:({nearby,board})=>nearby.some(k=>board.get(k).gilded)},
+  {name:'曲水湾',condition:'达成任意空间阵势',times:1.9,land:['grove','bridge'],spots:[0,2],
+    test:({formations})=>Boolean(formations?.length)},
+  {name:'通津桥',condition:'落下石桥、乌篷船或茶肆',times:1.75,land:['bridge','tea'],spots:[1,4],
+    test:({card})=>['bridge','boat','tea'].includes(card.type)}
 ].map(w=>({...w,factor:args=>w.test(args)?w.times:1}))
 
 // Keep the stage on the selected route so a preview needs no mutable game state.
 const craftBonus={
-  name:'水乡巧作',from:5,types:['bridge','boat','mulberry','loom'],times:2
+  name:'水乡巧作',from:5,types:['bridge','boat','mulberry','loom','tea'],times:2
 }
 const craftWaterways=waterways.map(route=>({...route,craftBonus}))
 
@@ -1908,15 +2485,15 @@ function voyageOptions(n){
 function openingBoard(n,route){
   const board=new Map()
   if(!route)return board
-  const turn=(n+4+5*Math.floor((n-1)/8))%6
+  const turn=(n+4+5*Math.floor((n-1)/waterways.length))%6
   route.land.forEach((type,i)=>{
     const spot=route.spots[i],scale=spot>=6?2:1
     const key=directions[(spot+turn)%6].map(x=>scale*x).join(',')
-    board.set(key,{type,permBonus:0,gilded:i===0||n>=12,landmark:true})
+    board.set(key,{type,permBonus:0,gilded:i===0||n>=10,landmark:true})
   })
   return board
 }
-const voyageTarget=n=>[260,480,850,1450,2400,3900,6200,9000][n-1]??targetFor(n)
+const voyageTarget=n=>[320,600,1050,1800,3000,4900,7800,11800][n-1]??targetFor(n)
 
 ;
 // 微境回响 · 苇湾晚渡
@@ -2403,8 +2980,21 @@ const sound = (() => {
       case 'stardust_glass': play(brass(), .56, -.4); play(brass(), .42, -.28, .061, 1.125); break
       case 'harvest_scythe': case 'moss_lantern': play(material(id === 'harvest_scythe' ? 'field' : 'grove'), .45, -.42); play(string(n), .46, -.38); break
       case 'blueprint': case 'minimalist': play(paper(), .61, -.28); play(string(n / 2), .41, -.37, .059); break
+      case 'arch_plum': play(material('bridge'), .48, -.36); play(bell(n * 1.25), .44, -.24, .052); break
+      case 'oar_lantern': play(material('boat'), .5, -.4); play(bell(n), .42, -.26, .068); break
+      case 'silk_shuttle': play(material('loom'), .52, -.35); play(string(n), .48, -.22, .055); break
+      case 'tea_stove': play(material('tea'), .54, -.38); play(brass(), .39, -.25, .072); break
+      case 'courtyard_drum': play(knock(148), .78, -.32); play(knock(222), .52, -.2, .082); play(bell(n * 1.5), .36, -.12, .12); break
+      case 'tide_pearl': play(drop(), .64, -.34); play(string(n), .46, -.22, .048); play(bell(n * 2), .28, -.14, .096); break
       default: play(bell(n), .67, -.37); play(bell(n * 1.5), .25, -.23, .071)
     }
+  }
+  function formation(kind = 'triad', index = 0) {
+    if (!ready()) return
+    const n = pitch(index)
+    play(string(n / 2), .56, -.18)
+    play(bell(n), .62, .14, .048)
+    if (kind !== 'triad') play(bell(n * 1.5), .45, .28, .105)
   }
   function finish(won, isFinal = false) {
     if (!ready()) return
@@ -2425,7 +3015,7 @@ const sound = (() => {
       play(bell(1567.982), .35, .54, 3.052)
     }
   }
-  return {unlock, settings, scene, ui, place, beat, relic, finish, stop, hide}
+  return {unlock, settings, scene, ui, place, beat, relic, formation, finish, stop, hide}
 })()
 
 ;
@@ -2888,38 +3478,470 @@ const lake = (() => {
 })()
 
 ;
-// Fixed hex hit targets, independent illustration layers. Reuse the same plate
-// at several scales without scaling a low-resolution screenshot of the board.
+// Coordinates are in one tile's 100 × 100 box. Land always stays on the lake.
+// Sprites can move above this plane without dragging a second shore with them.
+const shores=(()=>{
+  const palette={
+    // sunlit ground, far shade, foreground, light cut, side
+    field:    ['#87a044','#486830','#4f7939','#efd16a','#765023'],
+    grove:    ['#63844b','#244e39','#32593c','#bbbd65','#335049'],
+    mulberry: ['#91a03e','#355431','#527035','#d7c858','#5a522a'],
+    spring:   ['#51a597','#236569','#207478','#9bdfbc','#285655'],
+    boat:     ['#3c9390','#205867','#1d6f78','#8bd2b6','#1d4853'],
+    bridge:   ['#47958a','#215960','#24696b','#b9d6ac','#304f52'],
+    sanctuary:['#458e87','#21535a','#1b686c','#aed59f','#22464e'],
+    windmill: ['#87a672','#44644b','#377967','#dfd684','#3d5540'],
+    hamlet:   ['#d7aa63','#875026','#9a7139','#f4d690','#765037'],
+    tea:      ['#dca355','#9a542d','#af6731','#f9d482','#7d452c'],
+    loom:     ['#c68a51','#824322','#ac6337','#f6c06a','#793d23'],
+    monolith: ['#789578','#365446','#416158','#c3c083','#32474a']
+  }
+  const water=new Set(['boat','bridge','spring','sanctuary'])
+  const village=new Set(['hamlet','tea','loom'])
+  const crops=new Set(['field','mulberry'])
+  const corners=[[100,25],[100,75],[50,100],[0,75],[0,25],[50,0]]
+  const center=k=>{
+    const {col,row}=coords.get(k)
+    return [250+(col+row/2)*100,200+row*75]
+  }
+  const fmt=v=>Math.round(100*v)/100
+  const point=p=>p.map(fmt).join(' ')
+  const mix=([x,y],[u,v],t)=>[x+(u-x)*t,y+(v-y)*t]
+  const inset=(p,d)=>mix(p,[50,50],d/50)
+  const path=(d,fill,attrs='')=>`<path fill="${fill}" d="${d}" ${attrs}/>`
+  const stroke=(d,color,width,attrs='')=>path(d,'none',`stroke="${color}" stroke-width="${width}" ${attrs}`)
+  const poly=p=>'M'+p.map(point).join('L')
+  const stamp=(name,x,y,s=1,flip=false)=>`<use href="#hc-${name}" transform="translate(${fmt(x)} ${fmt(y)}) scale(${flip?-s:s} ${s})"/>`
+  const group=(p,body,attrs='')=>`<g transform="translate(${point(p)})" ${attrs}>${body}</g>`
+  // No Math.random calls during hover, including when a new cut of ground is made.
+  const noise=(seed)=>()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return seed/4294967296
+  }
+
+  // Bank details are small prints from the same two atlases as the cards.
+  // The die is given in local percent coordinates in one 512px sprite, and
+  // placed by its bottom centre. Keep one image per sheet, not one per prop.
+  function detail(id,sheet,col,row,x,y,scale,die){
+    return `<clipPath id="hc-cut-${id}"><path d="${die}"/></clipPath>
+      <g id="hc-${id}" transform="scale(${scale}) translate(${-x} ${-y})">
+        <g clip-path="url(#hc-cut-${id})">
+          <use href="#hc-stock-${sheet}" x="${-100*col}" y="${-100*row}"/>
+        </g>
+      </g>`
+  }
+  const defs=`<defs>
+    <image id="hc-stock-tiles" width="300" height="200"/>
+    <image id="hc-stock-riverside" width="300" height="200"/>
+    ${detail('stone','tiles',1,0,55,94,.51,'M35 91L37 87 44 85 50 80 55 80 59 82 61 80 66 81 69 85 73 87 73 94 55 96 33 94Z')}
+    ${detail('sedge','tiles',2,0,22,34,.78,'M10 17H35L34 28 30 29 26 32 24 35 17 32 14 32 10 27Z')}
+    ${detail('grain','riverside',0,0,18,46,.82,'M4 15H32L31 26 27 35 27 42 23 44 17 44 10 47 5 46Z')}
+    ${detail('blossom','tiles',0,1,24,76,.72,'M9 39H29L31 48 32 61 36 66 34 78 27 76 19 71 13 64Z')}
+    ${detail('pine','tiles',1,0,75,77,.76,'M70 40L77 41 84 39 94 43 96 58 91 62 85 62 82 68 78 76 70 75 72 68 68 60 61 56 63 48 68 46Z')}
+    ${detail('pads','tiles',2,0,40,65,.77,'M23 54L31 53 36 50 41 53 48 56 52 60 48 65 38 66 30 62 24 61Z')}
+    <pattern id="hc-hatch" patternUnits="userSpaceOnUse" width="31" height="23">
+      <path fill="#0a3932" d="M2 8l6-3-2 2zm6 2 6-3-4 3zm15 1 4-2-2 2zm-6 7 8-4-5 3zm-11 2 3-2-1 2zm13-15 2-1-1 1z"/>
+      <path fill="#fff2b6" d="M6 15l5-2-2 2zM20 6l5-2-4 2zM1 5l2-2 1 1zm23 14 5-3-4 3z"/>
+    </pattern>
+    <g id="hc-waves">
+      <path fill="#99dcc1" d="M-17 0l10-1 7 1-9 1zm14 3l12-1 7 1-12 1zm5-5 3-1 7 1z"/>
+      <path fill="#ffe5a2" d="M-13 0l8-1 4 1-9 .5zm14 3 6-1 3 1z"/>
+    </g>
+  </defs>`
+
+  function initStock(){
+    if(document.getElementById('hc-stock-tiles'))return
+    // Use the original inline WebP data. The SVG definitions sit outside the
+    // changing board, so rebuilding a preview never reparses an atlas URL.
+    const css=getComputedStyle(document.documentElement)
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('width','0')
+    svg.setAttribute('height','0')
+    svg.setAttribute('aria-hidden','true')
+    svg.style.position='absolute'
+    svg.innerHTML=defs
+    for(const name of ['tiles','riverside']){
+      const source=css.getPropertyValue('--'+name).match(/data:image[^"')]+/)
+      if(source)svg.querySelector('#hc-stock-'+name).setAttribute('href',source[0])
+    }
+    document.body.prepend(svg)
+  }
+
+  function union(a,b){
+    if(!b)return ''
+    if(a===b && ['field','grove','mulberry'].includes(a))return a
+    if(water.has(a)&&water.has(b))return 'water'
+    if(village.has(a)&&village.has(b))return 'lane'
+    return ''
+  }
+  // Each side joins on the exact Voronoi boundary. The open shoreline retreats
+  // from that boundary, with a hand-cut bevel where it meets a shared corner.
+  function outline(mask,seed){
+    const random=noise(5819+seed*733)
+    const joined=i=>mask&(1<<(i%6))
+    const vertices=corners.map((p,i)=>inset(p,joined(i)||joined(i+5)?0:2.75))
+    const segments=vertices.map((a,i)=>{
+      const b=vertices[(i+1)%6]
+      if(joined(i))return [a,b]
+      const cuts=[.09,.24,.42,.49,.64,.85,.94].map(t=>inset(mix(corners[i],corners[(i+1)%6],t),2.25+random()*1.65))
+      return [a,...cuts,b]
+    })
+    const contour=segments.flatMap(s=>s.slice(0,-1))
+    // Gold stays on the outer bank. Mark the ends of a fused edge, leaving
+    // the shared planting, footpath or water visible through the middle.
+    const trim=segments.map((seg,i)=>joined(i)?
+      poly([seg[0],mix(...seg,.14)])+poly([mix(...seg,.86),seg[1]]):poly(seg))
+    return {segments,d:poly(contour)+'Z',rim:trim.join(''),front:trim[1]+trim[2]}
+  }
+  // Relief on the two south-facing banks. Thin dark chips cut into the lit face.
+  function sideWall(seg,side,i,rand){
+    const lower=seg.map(([x,y])=>[x,y+4.4])
+    let s=path(poly([...seg,...lower.slice().reverse()])+'Z',side,'stroke="#133936" stroke-width=".85"')
+    if(i===1)s+=path(poly([...seg,...lower.slice().reverse()])+'Z','#062e36','opacity=".45"')
+    for(let j=0;j<seg.length-1;j++){
+      const [x,y]=seg[j], [u,v]=seg[j+1]
+      const p=mix([x,y],[u,v],.76)
+      s+=path(poly([[x,y],[x+1,y+3.9],p,[x-.6,y+2]])+'Z','#132f31','opacity=".68"')
+      if(rand()>.28)s+=stroke(poly([[x+.6,y+1.6],[p[0],p[1]+1]]),'#e3ac52',.82,'opacity=".65"')
+    }
+    return s
+  }
+  function surface(type,shape,seed,mask){
+    const [sun,shade,near,light,side]=palette[type]
+    const wet=water.has(type),rice=type==='field',villageLot=village.has(type)
+    let bed='',relief='',shadow='',rim=''
+    for(const [i,seg] of shape.segments.entries()){
+      // Only the joined edge should react when the pointer enters a neighbour.
+      const rand=noise(15173+seed*9337+i*8189)
+      const d=poly(seg)
+      if(mask&(1<<i)){
+        // An ink bleed across both halves removes subpixel hairlines on zoom.
+        relief+=stroke(d,sun,1)
+        continue
+      }
+      if(i===1||i===2){
+        relief+=sideWall(seg,side,i,rand)
+        const [x,y]=mix(seg[0],seg.at(-1),.5)
+        shadow+=stamp('waves',x,y+9,.66,i===2)
+      }
+      const inside=seg.map(p=>inset(p,3+rand()*2))
+      rim+=path(poly([...seg,...inside.reverse()])+'Z',i===1||i===0?shade:light,'opacity=".68"')
+      rim+=stroke(d,'#113a37',1.56)+stroke(poly(seg.map(p=>inset(p,.78))),light,1.05,'opacity=".96"')
+      for(const j of [1,4,6]){
+        const start=seg[j],end=seg[j+1]
+        rim+=path(poly([inset(start,1.25),inset(end,1),inset(mix(start,end,.2),2.4)])+'Z',j===4?'#254234':'#fff4bf')
+      }
+    }
+    // A low bank in shadow, then sunlit strokes. Keep the facets out of the
+    // sprite's silhouette and leave room at the prow for stamps.
+    const rand=noise(11119+seed*5191)
+    bed+=path(shape.d,sun)
+    bed+=path('M10 38L30 21 48 12 75 24 60 26 54 31 30 30Z',light,'opacity=".48"')
+    bed+=path('M7 54L25 60 37 69 62 65 83 59 94 51 93 70 51 93 7 70Z',near)
+    bed+=path('M15 65L25 64 42 69 84 60 76 74 44 84Z',shade)
+    const wetbank=wet||rice||type==='windmill'
+    if(wetbank){
+      if(rice)bed+=path('M6 49L17 40 39 45 84 31 95 41 94 69 60 85 30 81 5 69Z','#207676')
+      else if(!wet)bed+=path('M8 54L28 46 77 52 88 43 94 65 59 79 31 82 8 68Z','#277975')
+      for(let j=0;j<34;j++){
+        const x=9+rand()*72,y=12+Math.abs(x-50)*.48+rand()*(76-Math.abs(x-50)*.96)
+        const L=2+rand()*10
+        bed+=path(poly([[x,y],[x+L*.72,y-.9],[x+L,y],[x+L*.25,y+.62]])+'Z',
+          [shade,light,'#ecf1c1','#123e48'][j%4],'opacity=".7"')
+      }
+    }else{
+      for(let j=0;j<26;j++){
+        const x=9+rand()*75,y=10+Math.abs(x-50)*.5+rand()*(78-Math.abs(x-50))
+        bed+=path(poly([[x,y],[x+2,y-1.6],[x+3+rand()*4,y-1.2],[x+1,y+.5]])+'Z',
+          [shade,light,'#ffdf8a'][j%3],'opacity=".66"')
+      }
+    }
+    if(villageLot){
+      bed+=path('M26 72L53 63 73 69 54 75 68 80 48 91 35 85 42 79Z','#d2a45e')
+      bed+=path('M36 78L52 74 62 78 49 81ZM43 83L53 81 61 83 51 87Z','#f9dc95')
+    }
+    bed+=path(shape.d,'url(#hc-hatch)','opacity=".29"')
+    if(wet){
+      bed+=stamp('waves',28,73,.87)+stamp('waves',70,67,.78)+stamp('waves',48,86,.63,true)
+      if(type!=='boat'&&type!=='spring')bed+=stamp('pads',seed%2?22:70,72,.66,true)
+    }else{
+      for(const [x,y,flip] of [[11,58,true],[86,59,false],[26,76,true],[73,76,false]]){
+        bed+=stamp('stone',x,y,.61+rand()*.42,flip)
+        bed+=stamp(rice?'grain':'sedge',x+(flip?3:-3),y+.4,(rice?.56:.7)+rand()*.25,flip)
+      }
+      if(!villageLot&&!rice){
+        bed+=seed%2?stamp('stone',39,84,.84)+stamp('sedge',51,86,.51,true):
+            stamp('sedge',45,84,.59)+stamp('stone',55,86,.77,true)
+      }
+    }
+    return {floor:relief+bed+rim,waterline:path(shape.d,'#06282e','transform="translate(0 6)" opacity=".76"')+
+      `<g opacity=".46">${shadow}</g>`}
+  }
+
+  // Paint *along* a shared edge. The bank follows the edge, but growing plants
+  // are always upright. This also keeps the two oblique joins in perspective.
+  function seam(kind,i,seed){
+    const a=corners[i],b=corners[(i+1)%6],m=mix(a,b,.5)
+    const dx=(b[0]-a[0])/50,dy=(b[1]-a[1])/50
+    const angle=fmt(Math.atan2(dy,dx)*180/Math.PI)
+    const rand=noise(4903+seed*236)
+    let ground='',props=''
+    const at=(u,shift)=>[u*dx-shift*dy,u*dy+shift*dx]
+    const place=(name,u,v,s)=>stamp(name,...at(u,v),s,rand()>.5)
+    if(kind==='field'){
+      ground=path('M-25 0L-18-6-5-9 4-6 15-8 25 0 12 6-1 8-12 5Z','#387654')
+        +path('M-24 0L-9-3 3-3 14-5 24 0 14 2 0 1-10 4Z','#795320')
+        +path('M-23 0L-9-3 3-3 12-5 22-.4 13-1 2-.4-9-1Z','#d79b31')
+        +path('M-23 1L-9-.3 2 1.6 14 .4 24 1 12 5 0 6-11 3Z','#1b6a62')
+        +path('M-18 1L-9 .4-1 2.6-10 2ZM2 4L13 2 18 2 8 4Z','#aad693')
+        +path('M-16-2L-5-3-10-1ZM2-3L12-5 9-3Z','#ffe578')
+      props=place('grain',-7,-4,.51)+place('grain',5,5,.64)+place('sedge',17,2,.45)
+    }else if(kind==='grove'||kind==='mulberry'){
+      ground=path('M-25 0L-13-8-3-6 2-11 15-7 25 0 12 9-4 10-15 5Z','#274b36')
+        +path('M-24 0L-13-5-7-5 9-8 20-3 9-2 3 3-6 0-16 3Z','#819138')
+        +path('M-14 3L-3 1 13 6 1 7Z','#163e34')
+      props=place('sedge',-14,2,.79)+place('stone',-6,-2,.97)+place('stone',5,0,1.06)+place('sedge',0,2,.78)+place('sedge',14,0,.61)
+      if(kind==='grove')props=place('pine',6,1,.78)+props
+    }else if(kind==='water'){
+      ground=path('M-25 0L-13-5-8-3 5-6 18-4 25 0 10 5-7 7Z','#286e71')
+      props=place('waves',-9,1,.67)+place('waves',10,-1,.56)
+    }else if(kind==='lane'){
+      ground=path('M-25 0L-16-4-3-6 8-5 25 0 12 5 0 6-16 3Z','#926139')
+        +path('M-22 0L-9-3 2-4 20 0 9 2-4 4Z','#ddb264')
+        +path('M-17 0L-6-2-7 0ZM-4 2L-2-2 5-3 7 1Z M9 0l2-2 6 2Z','#fbe1a0')
+      props=place('sedge',-16,1,.64)+place('stone',15,-1,.67)
+    }
+    return group(m,`<g transform="rotate(${angle})">${ground}</g>`+props)
+  }
+  // A short abutment seated in each bank. The illustrated stone arch itself
+  // remains the only bridge. No bars extend from the centre of a tile.
+  function crossing(kind,i){
+    const mid=mix(corners[i],corners[(i+1)%6],.5)
+    const axis=Math.atan2(mid[1]-50,mid[0]-50)
+    const angle=fmt(axis*180/Math.PI)
+    let s=''
+    if(kind==='stone'||kind==='foot'){
+      const full=kind==='stone'
+      // The steps end just above the water. Foreshorten the two diagonal
+      // runs and keep the pier posts vertical, regardless of approach.
+      if(i%3===0)mid[1]+=9
+      const stop=full?7:0
+      const shadow=path(`M-7 -4L${stop} -4 ${stop+1} 6 -6 7Z`,'#092a2c','opacity=".7" transform="translate(0 1.3)"')
+      s+=path(`M-8 -5L${stop} -5 ${stop} 4 -7 5Z`,'#405456')
+      for(let j=-7;j<stop;j+=3.5){
+        s+=path(`M${j} -4.7l3.2-.1.2 7.2-3.2 1Z`,'#b29c75')
+        s+=path(`M${j} -4.3l3.1-.5-.2 2.5-2 3.5.1 1.5-.9-.8Z`,'#f7dda6')
+        s+=path(`M${j+.2} -3.5l1 .6-.6 2.1z M${j+1} 2l2-2v2z`,'#816341')
+      }
+      s+=stroke(`M-8 -5.6L${stop} -5.6M-7 4L${stop} 4`,'#2f4740',1.75)
+        +stroke(`M-8 -5.9L${stop} -5.9M-7 3.6L${stop} 3.6`,'#e1c28e',1.12)
+      const post=path('M-1.7 0L-1.9-4.8 0-6 1.8-5.1 1.6.1Z','#524b35','stroke="#253934" stroke-width=".6"')+
+        path('M-1.4-.4V-4.7L0-5.6 1.5-4.7.4-3.8 0-.2Z','#ffdf9f')
+      const x=Math.sin(axis)*4.9,y=-Math.cos(axis)*4.9
+      const u=Math.cos(axis)*4,v=Math.sin(axis)*4
+      const posts=group([-u+x,-v+y],post)+group([-u-x,-v-y],post)
+      return group(mid,`<g transform="rotate(${angle})">${shadow+s}</g>`+posts)
+    }else{
+      // A little mouth in the levee, foam curling over the lower lip.
+      s+=path('M-6-4L3-5 6-3 6 4-5 5Z','#133f39')
+        +path('M-6-2L6-3 6 3-5 3Z','#329591')
+        +path('M-5-1L4-2 5 0 1-.3-2 1ZM-2 2L4 1 7 2Z','#bef1cc')
+        +path('M-6-5L2-5 4-3-6-3ZM-6 3L3 3 2 5-6 5Z','#d99d46')
+    }
+    const x=Math.sin(axis)*6,y=-Math.cos(axis)*6
+    return group(mid,`<g transform="rotate(${angle})">${s}</g>`+
+      stamp('stone',x,y,.46)+stamp('sedge',-x,-y,.5,true))
+  }
+  function plan(board){
+    const map=new Map(),joins=[],seen=new Set()
+    const order=new Map(Array.from(board.keys(),(key,i)=>[key,i]))
+    for(const [index,key] of cells.entries()){
+      if(!board.has(key))continue
+      const {type}=board.get(key),adj=coords.get(key).adjacent
+      const types=adj.map(n=>board.get(n)?.type)
+      const sides=types.map(t=>union(type,t))
+      const mask=sides.reduce((v,s,i)=>s?v|(1<<i):v,0)
+      map.set(key,{type,index,mask})
+      const add=(i,kind)=>{
+        const to=adj[i],id=key<to?key+'|'+to:to+'|'+key
+        if(seen.has(id))return
+        seen.add(id)
+        joins.push({key,to,kind,i,index})
+      }
+      if(type==='bridge'){
+        const pairs=types.map((t,i)=>!!(t&&types[(i+3)%6]))
+        if(pairs.some(Boolean))pairs.forEach((p,i)=>{if(p)add(i,'stone')})
+        else if(types.some(Boolean)){
+          // On placement a lone pier faces the first occupied bank clockwise.
+          // A later, unrelated preview cannot make that pier change direction.
+          const banks=adj.filter(n=>board.has(n))
+          const first=banks.find(n=>order.get(n)<order.get(key))||
+            banks.reduce((a,b)=>order.get(a)<order.get(b)?a:b)
+          add(adj.indexOf(first),'foot')
+        }
+      }
+      if(type==='windmill')types.forEach((t,i)=>{if(crops.has(t))add(i,'inlet')})
+    }
+    for(const [key,{type,index}] of map){
+      coords.get(key).adjacent.slice(0,3).forEach((to,i)=>{
+        const kind=union(type,map.get(to)?.type)
+        const id=key<to?key+'|'+to:to+'|'+key
+        if(kind&&!seen.has(id))joins.push({key,to,kind,i,index})
+      })
+    }
+    // Map insertion order is play order, including the ghost last. The egret
+    // does not jump between tiles when a preview joins up two existing patches.
+    const fields=new Set()
+    for(const [key,t] of board){
+      if(t.type!=='field')continue
+      map.get(key).planted=coords.get(key).adjacent.some(n=>fields.has(n))
+      fields.add(key)
+    }
+    return {map,joins}
+  }
+  function connections(joins){
+    return joins.map(({key,to,i,kind,index})=>{
+      const [x,y]=center(key)
+      const body=['foot','stone','inlet'].includes(kind)?crossing(kind,i):seam(kind,i,index*6+i)
+      return group([x-50,y-50],body,`data-kind="${kind}" data-a="${key}" data-b="${to}"`)
+    }).join('')
+  }
+  function plate(type,index,mask){
+    const shape=outline(mask,index)
+    return {...shape,...surface(type,shape,index,mask)}
+  }
+  return {initStock,plan,plate,connections,center,mix,group,stroke,path,poly,stamp,corners}
+})()
+
+// The cue layer is below every miniature, even on the back row. Only actual
+// rule events make a route. A bonus on the source is never a destination.
+const shoreCues=(()=>{
+  const {mix,center,group,path,stroke,poly,stamp,corners}=shores
+  const trace=(kind,body)=>`<g data-kind="${kind}">${body}</g>`
+  const angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI
+  const turn=(a,b,body)=>group(a,`<g transform="rotate(${angle(a,b)})">${body}</g>`)
+  const petal=path('M0 0Q4-4 11 0Q4 4 0 0Z','#ffcc59','stroke="#8d5127" stroke-width=".7"')+
+    path('M1 0L9-.8 6 .8Z','#fff3ab')
+  const spark=path('M-5 0L-1-1 0-5 1-1 5 0 1 1 0 5-1 1Z','#fff1a9','stroke="#aa652c" stroke-width=".75"')
+  function formation(f){
+    const pts=f.cells.map(center)
+    if(f.kind==='triad'){
+      const pin=[0,1].map(i=>pts.reduce((sum,p)=>sum+p[i],0)/3)
+      let arms=''
+      for(const [j,p] of pts.entries()){
+        const tip=mix(p,pts[(j+1)%3],.5)
+        arms+=turn(pin,tip,petal+path('M10 0L17-1 26 0 15 .8Z','#ffe58d'))
+      }
+      return trace(f.kind,arms+group(pin,spark))
+    }
+    if(f.kind==='crown'){
+      let petals=''
+      for(const p of pts.slice(1))petals+=turn(mix(pts[0],p,.4),p,petal)
+      const ring=poly(corners)+'Z'
+      return trace(f.kind,group(pts[0],group([-50,-50],stroke(ring,'#ffdc83',1.7,'stroke-dasharray="16 3 4 3"')))+petals)
+    }
+    return trace(f.kind,pts.map(p=>turn(p,pts[4]===p?pts[0]:pts[4],
+      path('M-35-33L3-43 35-33 4-40ZM-35 33L3 43 35 33 4 40Z','#ffe893'))).join(''))
+  }
+  function route(type,a,b,arch=false){
+    const start=center(a),end=center(b)
+    if(type==='boat'){
+      if(arch)return group(end,stamp('waves',0,35,.9))
+      const d=coords.get(a),e=coords.get(b)
+      const len=Math.max(Math.abs(e.col-d.col),Math.abs(e.row-d.row),Math.abs(e.row+e.col-d.row-d.col))
+      // Two fine wakes pass under the arch. The central stream is broken like
+      // a woodblock cut and stops slightly short of the receiving bank.
+      const p=mix(start,end,.41/len),q=mix(start,end,1-.41/len)
+      const length=Math.hypot(q[0]-p[0],q[1]-p[1])
+      let cuts=''
+      const rand=i=>Math.sin(i*23.14)
+      for(let x=4,j=0;x<length-4;x+=11+rand(++j)*3){
+        const y=(j%2===0?1:-1)*(3.1+rand(j*2)*2)
+        cuts+=path(`M${x} ${y}q-5 ${y*.8} -10 ${y*.53}l4 -1.1Z`,'#a8edcf','opacity=".75"')
+      }
+      const wake=`M0 0 Q${length*.28} -3 ${length*.5} 0 T${length} 0`
+      return trace('boat',turn(p,q,stroke(wake,'#4fa396',3,'opacity=".44"')+cuts+
+        stroke(wake,'#ffefb0',1.42,'class="hc-channel"'))+group(q,spark))
+    }
+    if(type==='loom'||type==='mulberry'){
+      const knot=path('M-8-3Q-3-6 0-2 5-6 9-3L6 0 8 5 1 2-3 6-6 4-4 1Z','#bd4327','stroke="#f5be71" stroke-width=".9"')+
+        path('M-6-2L0 0 6-3 2 1-2 2Z','#ffefd2')
+      return trace('silk',group(start,group([-22,29],knot))+group(end,group([-22,29],knot)))
+    }
+    if(type==='bridge'){
+      const mid=mix(start,end,.5)
+      if(start[1]===end[1])mid[1]+=9
+      return trace('bridge',turn(mid,end,stroke('M-9-6H8M-9 6H8','#98511c',2.4)+
+        stroke('M-9-6H8M-9 6H8','#ffdf86',1.6)+spark))
+    }
+    return ''
+  }
+  function accepted(p,e){
+    if(!e.countsAsCombo||e.key===p.k||e.from!==p.k||e.formation||e.spotKind||e.bridgeSpan)return false
+    const type=p.card.type
+    if(type==='mulberry'||type==='loom')return p.r.next.get(e.key).type===(type==='loom'?'mulberry':'loom')
+    return type==='boat'||type==='bridge'
+  }
+  function preview(p){
+    if(!p)return ''
+    return p.r.events.filter(e=>accepted(p,e)).map(e=>route(p.card.type,p.k,e.key,e.archPass)).join('')+
+      p.r.formations.map(formation).join('')
+  }
+  function response(p,e){
+    if(accepted(p,e))return route(p.card.type,p.k,e.key,e.archPass)
+    const a=e.from,b=e.key
+    if(!a||a===b||!coords.get(a).adjacent.includes(b))return ''
+    const from=p.r.next.get(a).type,to=p.r.next.get(b).type
+    const mid=mix(center(a),center(b),.5)
+    if(from==='bridge'||to==='bridge')return route('bridge',a,b)
+    if(['spring','windmill'].includes(from)||to==='windmill')return group(mid,stamp('waves',0,0,.85))+turn(mid,center(b),petal)
+    if(from==='field'||from==='grove'||from==='mulberry')return turn(mid,center(b),petal)
+    return ''
+  }
+  return {preview,response,formation}
+})()
+
+;
+// Fixed hit targets, a continuous shoreline and independent relief prints.
 const pieces = (() => {
-  const land = {
-    hamlet:['#d4b975','#987443','#925938'],
-    grove:['#95ad68','#497154','#396347'],
-    field:['#c6c771','#827334','#8f7d26'],
-    bridge:['#8db9b0','#346870','#2f6069'],
-    boat:['#71b1ae','#276672','#27677b'],
-    mulberry:['#b1c367','#6b854e','#648444'],
-    tea:['#e7b671','#a76437','#885026'],
-    loom:['#e1a877','#944637','#9f4425'],
-    spring:['#6aafa7','#27696a','#186e7d'],
-    windmill:['#c9c395','#79845f','#576f62'],
-    monolith:['#85a394','#44655d','#294e58'],
-    sanctuary:['#85b5ae','#486c6b','#386262']
+  const cardInk = {
+    hamlet:'#925938',
+    grove:'#396347',
+    field:'#8f7d26',
+    bridge:'#2f6069',
+    boat:'#27677b',
+    mulberry:'#648444',
+    tea:'#885026',
+    loom:'#9f4425',
+    spring:'#186e7d',
+    windmill:'#576f62',
+    monolith:'#294e58',
+    sanctuary:'#386262'
   }
   const edge='M50 2L97 26 97 73 50 98 3 73 3 26Z'
-  const cut='M50 6L93 28 93 71 50 94 7 71 7 28Z'
   const svg=(cls,paths,box='0 0 100 100')=>`<svg aria-hidden="true" class="${cls}" viewBox="${box}" preserveAspectRatio="none">${paths}</svg>`
-  const gem=`<path fill="#8c481e" stroke="#663917" stroke-width=".8" d="M50 66L56 80 67 85 54 89 50 98 46 89 33 85 45 80Z"/>
-    <path fill="#f5b538" d="M50 70L54 82 65 85 53 88 50 96 47 88 35 85 47 82Z"/>
-    <path fill="#fff7bd" d="M50 70V85H35L47 82ZM50 85H65L53 88 50 96Z"/>`
-  const flower=`<g transform="translate(25,77) scale(.91)" stroke="#5c3520" stroke-width="1.1">
+  const gem=`<path fill="#7e3f18" stroke="#5b2f12" stroke-width=".8" d="M50 67L55.5 80.5 66.5 85 54 89 50 98 46 89 33.5 85 44.5 80.5Z"/>
+    <path fill="#f5b73b" d="M50 70.5L54 82 64.5 85 53 88 50 96 47 88 35.5 85 46 82Z"/>
+    <path fill="#fff7c0" d="M50 70.5V85H35.5L46 82ZM50 85H64.5L53 88 50 96Z"/>`
+  const prowClasp=`<path fill="#7d3e16" d="M50 86.5L54.8 92 62.5 94.2 54.2 96.9 50 101.2 45.8 96.9 37.5 94.2 45.2 92Z"/>
+    <path fill="#f7be45" d="M50 88.2L53.8 92.6 60.4 94.2 53.3 96.3 50 99.8 46.7 96.3 39.6 94.2 46.2 92.6Z"/>
+    <path fill="#fff8c6" d="M50 88.2V94.2H39.6L46.2 92.6ZM50 94.2H60.4L53.3 96.3 50 99.8Z"/>`
+  const flower=`<g transform="translate(23,81) scale(.86)" stroke="#5c3520" stroke-width="1.1">
     <path d="M0 9Q-8 10-11-2Q-6-4-3 0L0-10Q5-6 4-1Q9-4 12-2Q10 9 0 9Z" fill="#fff6d1"/>
     <path d="M-6-1L0 4 6-1Q7 8 0 8Q-7 8-6-1" fill="#d95632"/></g>`
+  const sealGlyph=seal=>{
+    if(!seal||!seals[seal])return ''
+    const fill=seal==='echo'?'#b9381f':seal==='coin'?'#b6771d':'#1f6360'
+    return `<g transform="translate(73,75)">
+      <path d="M-7.5-7L7.5-7.4 7.8 7.2-7.2 7.6Z" fill="${fill}" stroke="#fff0c2" stroke-width="1.1"/>
+      <text y="3.3" text-anchor="middle" fill="#fff6d6" font-size="9.6" font-weight="700" font-family="Songti SC,STSong,serif">${seals[seal].short}</text>
+    </g>`
+  }
   const picture=type=>`<span class="hc-image hc-${type}" aria-hidden="true"></span>`
   function tiny(tile){
-    return `<span aria-hidden="true" class="hc-tiny">${picture(tile.type)}${tile.gilded?svg('hc-tip',gem,'30 65 39 34'):''}</span>`
+    const s=tile.seal&&seals[tile.seal]?`<i class="hc-tiny-seal hc-seal-${tile.seal}">${seals[tile.seal].short}</i>`:''
+    return `<span aria-hidden="true" class="hc-tiny">${picture(tile.type)}${tile.gilded?svg('hc-tip',gem,'30 65 39 34'):''}${s}</span>`
   }
-  // The landscape continues across the bottom of a hand. The left margin of
-  // each print has a different distant landmark, clear of the value and flag.
   const margins={
     hamlet:`<path fill="#593c24" d="M1 58L8 56 11 40 15 41 14 51 20 54 21 67H3Z"/>
      <path fill="#f9d88b" d="M5 61L7 55 9 57 8 64 6 64M13 60L14 57 17 58 16 64 14 64"/>
@@ -2942,7 +3964,7 @@ const pieces = (() => {
      <path fill="#ffdc86" d="M13 49H17V57H13ZM14 42H17V45H14Z"/>`
   }
   function card(tile){
-    const {type,gilded}=tile, info=tiles[type]
+    const {type,gilded,seal}=tile, info=tiles[type]
     const scenery=svg('hc-landscape',`
       <path fill="#bb3c1b" opacity=".69" d="M20 39A13 13 0 1 1 46 39A13 13 0 1 1 20 39"/>
       <path fill="#fff0cb" d="M4 41L17 40 25 38 45 40 30 42 11 42ZM21 33L30 32 38 33Z"/>
@@ -2953,38 +3975,80 @@ const pieces = (() => {
       <path fill="#193f3e" d="M1 68L3 48 5 58 10 61 12 56 18 67 25 69 0 69ZM95 64L97 48 100 43 100 69 85 69Z"/>
       <path d="M1 72L48 72.5 100 72" fill="none" stroke="#58472d" stroke-width=".65"/>
       <path d="M8 95L27 95 30 96H11ZM89 96H70L75 95H93Z" fill="#6d5533"/>`)
-    return `<span class="hc-paper${gilded?' hc-gold':''}" style="--hue:${land[type][2]}">
+    const sealTag=seal&&seals[seal]?`<span class="hc-seal hc-seal-${seal}" aria-hidden="true">${seals[seal].short}</span>`:''
+    return `<span class="hc-paper${gilded?' hc-gold':''}" style="--hue:${cardInk[type]}">
        <span class="hc-print">${scenery}${picture(type)}<span class="hc-num">${info.base}</span>
        <span class="hc-name${info.name.length>2?' hc-long':''}">${info.name}</span>
-       ${gilded?svg('hc-coin',gem,'29 62 42 39'):''}</span>
+       ${gilded?svg('hc-coin',gem,'29 62 42 39'):''}${sealTag}</span>
        ${gilded?'<span class="hc-fold" aria-hidden="true"></span>':''}
     </span>`
   }
+
   const slotShape=`<path d="${edge}" fill="#548484" fill-opacity=".22" stroke="#a8caba" stroke-opacity=".63" stroke-width="1"/>
      <path fill="none" stroke="#e0daad" stroke-width="1.5" opacity=".74" d="M4 38V27L20 19 M78 82L96 73V64"/>
      <path fill="#12393e" opacity=".37" d="M4 62V27L51 3 95 26 50 8 8 30Z"/>`
-  function empty(center,outer,seed){
+
+  function spotGlyph(spot){
+    if(spot==='well')return `<g class="hc-spot-well">
+      <ellipse cx="50" cy="52" rx="22" ry="13.5" fill="#78cfc0" fill-opacity=".17" stroke="#a7ead9" stroke-width="1.35" stroke-dasharray="9 4"/>
+      <ellipse cx="50" cy="52" rx="13" ry="8" fill="none" stroke="#e9f9d4" stroke-width="1.4" stroke-dasharray="6 3"/>
+      <circle cx="50" cy="52" r="3.2" fill="#fff5be"/></g>`
+    if(spot==='gold')return `<g class="hc-spot-gold">
+      <ellipse cx="50" cy="53" rx="23" ry="13" fill="#f3b941" fill-opacity=".18" stroke="#f7cb63" stroke-width="1.2" stroke-dasharray="7 4"/>
+      <path fill="#ffd976" d="M36 53L41 49 46 53 41 56ZM53 47L58 44 63 47 58 50ZM47 58L52 55 57 58 52 61Z"/>
+      <path fill="#fff8c9" d="M41 49L44 52 41 54 38 52ZM58 44L60 47 58 48.5Z"/></g>`
+    if(spot==='pier')return `<g class="hc-spot-pier">
+      <ellipse cx="50" cy="58" rx="20" ry="9.5" fill="none" stroke="#cbe0c9" stroke-width="1.1" opacity=".65"/>
+      <path fill="#5a3821" d="M39 40H45V61H39ZM55 43H61V62H55Z"/>
+      <path fill="#d89f57" d="M40 40H43.5V59H40ZM56 43H59.5V60H56Z"/>
+      <path d="M39 48Q50 53 60 49" fill="none" stroke="#ffe5a3" stroke-width="1.8"/>
+      <ellipse cx="42" cy="40" rx="3" ry="1.4" fill="#ffe8ae"/><ellipse cx="58" cy="43" rx="3" ry="1.4" fill="#ffe8ae"/></g>`
+    return ''
+  }
+
+  function empty(center,outer,seed,spot=null){
     const wave=seed%2?'M17 61L33 60 40 61 28 62ZM60 40L76 39 86 40 70 41Z':'M16 39L36 38 41 39 25 40ZM61 64L71 63 84 64 70 65Z'
     return svg('hc-base',slotShape+`<path fill="#8cb3a0" opacity=".23" d="${wave}"/>`+
-      (center?`<g fill="none" stroke="#f8d48c" stroke-width="1.2">
-      <path d="M33 56L50 65 67 56M33 50L50 59 67 50 50 42Z"/><path d="M43 48L50 33 57 48 50 52Z" fill="#ffcf79"/></g>`:
-      `<path fill="#c1d9bf" opacity=".71" d="M43 50L50 46L57 50L50 54Z M36 53L41 54 45 56 39 55ZM55 56L63 52 60 55Z"/>`)+
+      (spot?spotGlyph(spot):
+        center?`<g fill="none" stroke="#f8d48c" stroke-width="1.2">
+        <path d="M33 56L50 65 67 56M33 50L50 59 67 50 50 42Z"/><path d="M43 48L50 33 57 48 50 52Z" fill="#ffcf79"/></g>`:
+        `<path fill="#c1d9bf" opacity=".71" d="M43 50L50 46L57 50L50 54Z M36 53L41 54 45 56 39 55ZM55 56L63 52 60 55Z"/>`)+
+      (center&&spot?`<path d="M50 13L54 20 50 18 46 20Z" fill="#ffcf79"/>`:'')+
       (outer?`<path d="M50 9L54 17 50 15 46 17ZM42 78L50 82 58 78 50 86Z" fill="#ebc581"/>`:''))
   }
-  function platform(type,seed){
-    const [top,side]=land[type]
-    const reed=seed%3===0?'M7 71L4 59 9 66 12 57 12 68 16 63 14 73ZM85 69L92 58 90 66 96 62 92 71Z':
-      'M5 69L6 61 9 68 14 64 11 71ZM81 77L80 71 86 74 92 57 90 70 95 63 93 72Z'
-    return svg('hc-base',`<path d="${edge}" fill="#05272c" opacity=".69" transform="translate(1 8)"/>
-      <path d="${edge}" fill="${side}" transform="translate(0 4)"/>
-      <path d="M97 73V77L50 102V94Z" fill="#143836" opacity=".58"/>
-      <path d="${edge}" fill="${top}" stroke="#d5cc9d" stroke-width="1.05"/>
-      <path fill="#123a37" opacity=".26" d="M3 59L13 67 27 68 43 82 78 65 93 61 97 51V73L50 98 3 73ZM3 36L24 25 45 18 66 13 50 3 4 26Z"/>
-      <path stroke="#fff3b0" fill="none" stroke-width="1" opacity=".8" d="M6 69L28 81 34 81M39 88L49 93 70 82M76 81L91 73M5 33V27L28 16"/>
-      <path fill="#132f28" opacity=".49" d="M13 74l8 2 6 4-8-1ZM69 82l9-5 6-1-13 7ZM32 84l6 1 5 5-7-3ZM82 72L91 68 92 71 86 74Z"/>
-      <path d="${reed}" fill="${side}" opacity=".97"/>
-      <path d="M7 66l4 2 4-3M8 61l3 4-1-6m12 14 2 2 3-3m50 4 4-4 3-1m2-5 3-9-1 8 5-4M40 81l-7-2" fill="none" stroke="#f4da96" stroke-width="1.2" opacity=".85"/>`)
+
+  function underRim(tile,ghost,hit,giltSoon,shape){
+    const outline=shape.rim,contour=shape.d
+    const gold=tile.gilded||giltSoon
+    const dash=giltSoon?'stroke-dasharray="5 2.5"':''
+    let s=''
+    if(gold)s+=`<path d="${outline}" fill="none" stroke="#713f1c" stroke-width="3.2" ${dash} opacity=".88"/>
+      <path class="hc-carve-line" d="${outline}" fill="none" stroke="#f6bd47" stroke-width="2" ${dash}/>
+      <path d="${outline}" fill="none" stroke="#fff3ac" stroke-width=".8" stroke-dasharray="12 25 3 9"/>`
+    if(ghost)s+=`<path d="${contour}" fill="#fff3ac" fill-opacity=".12" stroke="#fff3ac" stroke-width="2" stroke-dasharray="8 4"/>`
+    else if(hit)s+=`<path d="${contour}" fill="#ffda75" fill-opacity=".13" stroke="#ffea95" stroke-width="1.4" stroke-dasharray="8 12 4 4"/>`
+    return s
   }
+
+  function frontStamp(tile,ghost,hit,giltSoon,shape){
+    const front=shape.front
+    const gold=tile.gilded||giltSoon
+    let s=''
+    if(gold)s+=`<path d="${front}" fill="none" stroke="#714022" stroke-width="3.3" opacity=".72"/>
+      <path d="${front}" fill="none" stroke="#ffd265" stroke-width="1.8" ${giltSoon?'stroke-dasharray="5 2.5"':''}/>
+      ${prowClasp}`
+    if(tile.permBonus)s+=flower
+    if(tile.seal)s+=sealGlyph(tile.seal)
+    if(ghost){
+      s+=`<g transform="translate(0 ${gold?12:4})">
+        <path d="M43 85L57 85 56.7 102 50 98 43.5 102Z" fill="#af331d" stroke="#ffdb87" stroke-width=".9"/>
+        <path fill="#ffe2a1" d="M46 91L50 88 54 91 50 94Z"/></g>`
+    }else if(hit&&!gold){
+      s+='<path fill="#ffed9a" stroke="#956332" stroke-width=".7" d="M39 89L46 90 50 85 54 90 61 89 50 96Z"/>'
+    }
+    return s
+  }
+
   const basket=`<g transform="translate(7 55)">
     <path fill="#684024" d="M0 15L5 8 19 7 23 10 19 21 6 21Z"/>
     <path fill="#d69b50" d="M2 13L21 12 18 20 6 19Z"/>
@@ -2997,19 +4061,9 @@ const pieces = (() => {
     <path d="M2 3V18M10 7L9 21M19 11V25M0 6L22 15M0 12L22 21" stroke="#564228" stroke-width="2.9"/>
     <path d="M1 3V16M9 7L8 19M18 11V23M0 5L22 14M0 11L22 20" stroke="#fff0b5" stroke-width="1.1"/>
     </g>`
-  const sapling=`<g transform="translate(7 28)">
-    <path fill="#163b32" d="M0 36L10 20 3 23 10 12 8 12 16 0 19 9 17 9 23 19 20 18 28 29 23 28 35 37 21 39 23 47 17 45 17 38Z"/>
-    <path fill="#708949" d="M4 21L11 12 10 12 16 0 12 11 15 10 10 19ZM2 34L12 21 11 27 16 25 8 34 6 33Z"/>
-    <path fill="#b3c456" d="M9 10L16 0 12 8ZM3 21L12 13 9 17ZM2 33L9 23 8 30 5 30ZM16 16L20 14 23 18Z"/>
-    </g>`
-  const buds=`<path fill="#405e39" d="M63 74Q68 60 72 62L80 73Q71 80 63 74ZM78 71L85 56 93 57 91 69Z"/>
-    <path d="M62 65L68 63 67 59 71 62 75 58 74 64 77 66 69 69ZM80 58L84 54 84 52 90 54 91 58 85 61Z" fill="#e76132"/>
-    <path fill="#f8d279" d="M66 61L69 62 71 67 68 65ZM85 53L89 54 83 56Z"/>`
-  const leaves=`<g class="hc-lily">
-    <path fill="#1a513c" d="M48 62Q71 56 77 63L65 64 77 67Q62 74 49 66Z"/>
-    <path fill="#a6b945" d="M48 61Q63 55 76 62L62 62 72 66Q51 71 48 61Z"/>
-    <path fill="#ebdf7a" d="M50 61Q56 56 68 59L55 61 58 64Z"/>
-    </g>`
+  const bough=shores.stamp('pine',19,72,.97,true)
+  const buds=shores.stamp('blossom',79,73,.77)
+  const leaves='<g class="hc-lily">'+shores.stamp('pads',70,76,.79)+'</g>'
   const dayMark=svg('hc-props',`<g class="hc-etch" transform="translate(52 28)">
     <circle r="5.1" fill="none" stroke="#fff4a9" stroke-width="1.7"/>
     ${Array.from({length:10},(_,i)=>`<path transform="rotate(${i*36})" fill="#fff4a9" d="M0 6Q-2 8 0 10L0 13Q3 11 2 9Z"/>`).join('')}
@@ -3022,13 +4076,24 @@ const pieces = (() => {
     <path stroke="#f8cb79" d="M14 20L23 18M15 23L23 21" stroke-width="1.2"/></g></g>`
   const shoreProps={
     hamlet:[basket,fence,silk+buds],
-    grove:[buds,sapling,sapling+buds],
+    grove:[buds,bough,''],
     spring:[leaves,buds,''],
-    bridge:['',leaves,''],
     monolith:[buds,'',buds]
   }
-  function artwork(type,seed){
-    const flip=(seed*7+3)%5<2&&['grove','field','hamlet','spring'].includes(type)
+  const cycleBias={grove:2,hamlet:3,spring:6,windmill:1,monolith:0,sanctuary:0,field:1,boat:2,loom:3,mulberry:4,bridge:0,tea:5}
+  // The printed atlas has one egret. In a growing paddy the first plot keeps
+  // the bird, later plots use just the planted ridge, at two different depths.
+  function terrace(seed){
+    const gap=seed%3===0
+    return `<span class="hc-terrace${gap?' hc-terrace-gap':''}">
+      <span class="hc-image hc-field hc-ridge"></span>
+      <span class="hc-image hc-field hc-ridge hc-ridge-near"></span>
+      ${svg('hc-props',shores.stamp('waves',57,76,.76)+shores.stamp('waves',69,70,.52)+
+        shores.stamp('sedge',27,79,.7)+shores.stamp('grain',78,73,.75,true))}
+    </span>`
+  }
+  function artwork(type,seed,planted=false){
+    const flip=(seed*7+3)%5<2&&['grove','field','hamlet','spring','mulberry'].includes(type)
     const small=(seed*33+cycleBias[type])%7<3
     const extra={
       hamlet:'<i class="hc-smoke"></i><i class="hc-lantern"></i>',
@@ -3040,118 +4105,126 @@ const pieces = (() => {
       windmill:'<i class="hc-ring hc-splash"></i>',
       boat:'<i class="hc-ring hc-wake"></i>'
     }
+    const art=planted?terrace(seed):picture(type)
     const props=shoreProps[type]?.[(seed+Math.floor(seed/4)+cycleBias[type])%3]
-    return `<span class="hc-glade${flip?' hc-flip':''}${small?' hc-sparse':''}" style="--lag:-${(seed%11)*.53}s">${picture(type)}${props?svg('hc-props',props):''}${extra[type]||''}</span>`
+    return `<span class="hc-glade${flip?' hc-flip':''}${small?' hc-sparse':''}" style="--lag:-${(seed%11)*.53}s">${art}${props?svg('hc-props',props):''}${extra[type]||''}</span>`
   }
-  const cycleBias={grove:2,hamlet:3,spring:6,windmill:1,monolith:0,sanctuary:0,field:1,boat:2,loom:3,mulberry:4,bridge:0,tea:5}
-  function stamp(tile,ghost,hit,giltSoon){
-    let s=''
-    if(tile.gilded||giltSoon)s+=`<path d="${edge}" fill="none" stroke="#eeb047" stroke-width="3.1" ${giltSoon?'stroke-dasharray="3 2"':''}/>
-      <path d="${cut}" fill="none" stroke="#fff3a1" stroke-width="1.15"/>
-      <g transform="${ghost?'translate(27 6) scale(.84)':'translate(6 14) scale(.88)'}">${gem}</g>`
-    if(tile.permBonus)s+=flower
-    if(ghost)s+=`<path d="${edge}" fill="none" stroke="#fff5ac" stroke-width="3.15" stroke-dasharray="8 3"/>
-      <path d="M40 79L60 79 59 102 50 96 41 102Z" fill="#bb381f" stroke="#f5ce81" stroke-width=".94"/>
-      <path fill="#ffda88" d="M46 86L50 83 54 86 50 89Z"/>`
-    else if(hit)s+=`<path d="${edge}" fill="none" stroke="#ffea8c" stroke-width="2.3"/>
-      <path fill="#fff8bf" d="M33 87L45 91 33 82ZM67 87L55 91 67 82Z"/>
-      ${!tile.gilded&&!giltSoon?'<path fill="#fff7ad" stroke="#956332" d="M42 89L50 83 58 89 50 94Z"/>':''}`
-    return s
-  }
+
   function islet(tile){
-    return `<span class="hc-islet" aria-hidden="true">${platform(tile.type,2)}${artwork(tile.type,2)}${svg('hc-mark',stamp(tile))}</span>`
+    const shape=shores.plate(tile.type,2,0)
+    const baseHtml=shape.waterline+shape.floor+underRim(tile,false,false,false,shape)
+    return `<span class="hc-islet" aria-hidden="true">${svg('hc-base',baseHtml)}${artwork(tile.type,2)}${svg('hc-mark',frontStamp(tile,false,false,false,shape))}</span>`
   }
+
   const views=new Map()
-  const trails=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  trails.setAttribute('viewBox','0 0 500 400')
-  trails.setAttribute('preserveAspectRatio','none')
-  trails.setAttribute('class','hc-trails')
-  trails.setAttribute('aria-hidden','true')
-  function showLinks(preview,hits){
-    const type=preview?.card.type
-    if(!hits.size||!['boat','bridge','loom','mulberry'].includes(type)){
-      if(trails.childElementCount)trails.replaceChildren()
-      return
-    }
-    const silk=type==='loom'||type==='mulberry'
-    const {col,row}=coords.get(preview.k)
-    const cx=250+(col+row/2)*100,cy=200+row*75
-    const paths=[]
-    for(const k of hits){
-      if(silk&&!['loom','mulberry'].includes(preview.before.get(k).type))continue
-      const other=coords.get(k),dx=other.col-col,dy=other.row-row
-      const len=Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dx+dy))
-      const x=(dx+dy/2)*100/len,y=dy*75/len
-      const position=d=>(cx+x*d)+' '+(cy+y*d)
-      const span=len===1?.34:.46
-      const curve=silk&&len>1?'Q'+(cx+x*len/2+14)+' '+(cy+y*len/2-18)+' ':'L'
-      const d='M'+position(span)+curve+position(len-span)
-      paths.push(`<path d="${d}" stroke="#0b3338" stroke-width="5" opacity=".72"/>
-        <path d="${d}" stroke="${silk?'#ffac80':'#ffe598'}" stroke-width="2.8" ${type==='boat'?'class="hc-channel"':''}/>`)
-      if(type==='bridge')paths.push(`<path transform="translate(${position(.5)})" fill="#fff3bf" stroke="#9f4621" stroke-width="1.5" d="M-6 0L0-6 6 0 0 6Z"/>`)
-    }
-    trails.innerHTML=paths.join('')
+  const boardSvg=cls=>{
+    const el=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    el.setAttribute('viewBox','0 0 500 400')
+    el.setAttribute('preserveAspectRatio','none')
+    el.setAttribute('class',cls)
+    el.setAttribute('aria-hidden','true')
+    return el
   }
+  const joints=boardSvg('hc-joins'),trails=boardSvg('hc-trails'),waves=boardSvg('hc-responses')
+  joints.innerHTML='<g class="hc-seams"></g>'
+  const seams=joints.querySelector('.hc-seams')
+  let popLayer,joinKey
+  function transmit(body,fast){
+    if(!body)return
+    const g=document.createElementNS(waves.namespaceURI,'g')
+    g.setAttribute('class',fast?'hc-transfer hc-quick':'hc-transfer')
+    g.innerHTML=body
+    waves.append(g)
+    setTimeout(()=>g.remove(),fast?360:720)
+  }
+
   function init(el){
+    shores.initStock()
+    joinKey=null
     views.clear()
     const fragment=document.createDocumentFragment()
     for(const [i,k] of cells.entries()){
       const {col,row}=coords.get(k)
       const view=document.createElement('div'),button=document.createElement('button')
       view.className='hc-spot';view.setAttribute('aria-hidden','true')
+      view.style.setProperty('--z',String(10+row*2))
       button.className='cell';button.dataset.key=k;button.type='button'
       button.style.left=view.style.left=(40+(col+row/2)*20)+'%'
       button.style.top=view.style.top=(37.5+row*18.75)+'%'
       const position=k==='0,0'?'正中':'第'+(row+3)+'排第'+(1+cells.slice(0,i).filter(a=>coords.get(a).row===row).length)+'格'
-      views.set(k,{view,button,position,i})
+      views.set(k,{view,button,position,i,mask:null})
       fragment.append(view,button)
     }
-    el.replaceChildren(fragment,trails)
+    popLayer=document.createElement('div')
+    popLayer.className='hc-pops'
+    popLayer.setAttribute('aria-hidden','true')
+    el.replaceChildren(fragment,joints,trails,waves,popLayer)
     render(new Map(),null,[])
   }
+
   function render(board,preview=null,relics=[]){
     const counts=new Set(preview?.r?.events.filter(e=>e.countsAsCombo).map(e=>e.key))
-    showLinks(preview,counts)
+    if(preview||trails.childElementCount)trails.innerHTML=shoreCues.preview(preview)
     const gilt=new Set(preview?.r?.gildedTargets)
     const center=relics.includes('center_altar'),rim=relics.includes('compass')
     const placed=preview?.r?.next||board
+    const {map,joins}=shores.plan(placed)
+    const nextKey=joins.map(j=>j.key+':'+j.i+':'+j.kind).join('|')
+    if(joinKey!==nextKey){
+      seams.innerHTML=shores.connections(joins)
+      joinKey=nextKey
+    }
+    if(!placed.size){
+      waves.replaceChildren()
+      popLayer.replaceChildren()
+    }
+    const spots=typeof state!=='undefined'?state.spots:null
+
     for(const [k,node] of views){
       const {view,button,position,i}=node
-      const ghost=k===preview?.k, card=ghost?preview.card:board.get(k), hit=counts.has(k)
-      const {dist,adjacent}=coords.get(k)
-      const key=card?card.type+'-'+state.ante:'empty-'+(center&&dist===0)+'-'+(rim&&dist===2)
+      const ghost=k===preview?.k, cardObj=ghost?preview.card:board.get(k), hit=counts.has(k)
+      const spot=spots?.get(k)||null
+      const {dist}=coords.get(k)
+      const key=cardObj?cardObj.type+'-'+state.ante+'-'+map.get(k).planted:'empty-'+(center&&dist===0)+'-'+(rim&&dist===2)+'-'+(spot||'none')
+      // A neighbouring move may change the perimeter but must never restart a
+      // tree, lamp or vessel animation. Cache scenery and terrain independently.
       if(key!==node.key){
         node.key=key
         clearTimeout(node.cooldown)
-        view.className='hc-spot';node.stamp=null;node.join=null
-        if(card){
-          view.innerHTML=`<span class="hc-tile">${platform(card.type,i)}${svg('hc-links','')}${artwork(card.type,i+state.ante*11)}</span>${svg('hc-mark','')}`
-          node.mark=view.querySelector('.hc-mark');node.links=view.querySelector('.hc-links')
+        view.className='hc-spot'
+        node.stamp=null
+        node.mask=null
+        if(cardObj){
+          view.innerHTML=`<span class="hc-tile">${svg('hc-waterline','')}${svg('hc-base','')}${svg('hc-outline','')}${artwork(cardObj.type,i+state.ante*11,map.get(k).planted)}${svg('hc-mark','')}</span>`
+          node.base=view.querySelector('.hc-base')
+          node.waterline=view.querySelector('.hc-waterline')
+          node.mark=view.querySelector('.hc-mark')
+          node.underGilt=view.querySelector('.hc-outline')
         }else{
-          view.innerHTML=empty(center&&dist===0,rim&&dist===2,i)
+          view.innerHTML=empty(center&&dist===0,rim&&dist===2,i,spot)
         }
       }
-      let description=position+'，可放置'
-      if(card){
-        const flags=[card.gilded,card.permBonus,ghost,hit,gilt.has(k)].join('/')
+      if(cardObj&&node.mask!==map.get(k).mask){
+        node.mask=map.get(k).mask
+        node.shape=shores.plate(cardObj.type,i,node.mask)
+        node.waterline.innerHTML=node.shape.waterline
+        node.base.innerHTML=node.shape.floor+`<path class="hc-flash" d="${node.shape.d}" fill="#fff0a6" opacity="0"/>`
+        node.stamp=null
+      }
+      let description=position+(spot?'，'+spotTypes[spot].name+'（'+spotTypes[spot].rule+'）':'，可放置')
+      if(cardObj){
+        const isGilded=Boolean(cardObj.gilded || (ghost&&placed.get(k).gilded))
+        const effective=isGilded!==Boolean(cardObj.gilded)?{...cardObj,gilded:isGilded}:cardObj
+        const flags=[effective.gilded,effective.permBonus,effective.seal||'',ghost,hit,gilt.has(k)].join('/')
         if(node.stamp!==flags){
-          node.mark.innerHTML=stamp(card,ghost,hit,gilt.has(k))
+          node.underGilt.innerHTML=underRim(effective,ghost,hit,gilt.has(k),node.shape)
+          node.mark.innerHTML=frontStamp(effective,ghost,hit,gilt.has(k),node.shape)
           node.stamp=flags
           view.classList.toggle('hc-ghost',ghost)
           view.classList.toggle('hc-answer',hit)
         }
-        const neighborType=tagged(card,'field')?'field':card.type==='grove'?'grove':null
-        const links=neighborType?adjacent.map((p,i)=>{
-          const other=placed.get(p)
-          if(!other)return ''
-          const joined=neighborType==='grove'?other.type==='grove':tagged(other,'field')
-          return joined?String(i):''
-        }).join(''):''
-        if(node.join!==links){
-          node.join=links
-          node.links.innerHTML=joins(links,neighborType)
-        }
-        description=position+'，'+(ghost?'预放':'')+(card.gilded?'描金':'')+tiles[card.type].name+(card.permBonus?'，灯彩加 '+card.permBonus:'')+(hit?'，会回应':'')
+        const sealText=effective.seal&&seals[effective.seal]?'，'+seals[effective.seal].name:''
+        description=position+'，'+(ghost?'预放':'')+(effective.gilded?'描金':'')+tiles[cardObj.type].name+sealText+(effective.permBonus?'，灯彩加 '+effective.permBonus:'')+(hit?'，会回应':'')
       }
       if(node.description!==description){
         node.description=description
@@ -3159,17 +4232,8 @@ const pieces = (() => {
       }
     }
   }
-  function joins(links,neighborType){
-    // Edge midpoints in the same squashed axial coordinates as the hit regions.
-    const ends=[[50,0],[25,37.5],[-25,37.5],[-50,0],[-25,-37.5],[25,-37.5]]
-    return Array.from(links,n=>{
-      const [dx,dy]=ends[n]
-      const p=`M50 50L${50+1.12*dx} ${50+1.12*dy}`
-      if(neighborType==='grove')return `<path d="${p}" stroke="#486342" stroke-width="7"/><path d="${p}" stroke="#bcad6c" stroke-width="5"/><path d="${p}" stroke="#fcde98" stroke-dasharray="2 3" stroke-width="2"/>`
-      return `<path d="${p}" stroke="#84552a" stroke-width="8"/><path d="${p}" stroke="#e2b66a" stroke-width="6"/><path d="${p}" stroke="#ffde8d" stroke-width="4" stroke-dasharray="1.5 2.5"/>`
-    }).join('')
-  }
-  function pulse(k,landing=false,kind='base',fast=false){
+
+  function pulse(k,landing=false,kind='base',fast=false,callout=''){
     const node=views.get(k)
     if(!node)return
     const {view}=node
@@ -3179,11 +4243,25 @@ const pieces = (() => {
     view.classList.toggle('hc-quick',!!fast)
     void view.offsetWidth
     view.classList.add(effect)
+    if(callout&&popLayer&&(typeof reduced!=='function'||!reduced())){
+      const tag=document.createElement('span')
+      tag.className='hc-pop hc-pop-'+kind
+      tag.textContent=callout
+      tag.style.left=view.style.left
+      tag.style.top=view.style.top
+      popLayer.append(tag)
+      setTimeout(()=>tag.remove(),fast?420:680)
+    }
     node.cooldown=setTimeout(()=>{
       view.classList.remove(effect)
-    },fast?360:720)
+    },fast?360:700)
   }
-  return {init,render,pulse,card,tiny,islet}
+
+  function cue(p,event,formation,fast){
+    if(reduced())return
+    transmit(formation?shoreCues.formation(formation):shoreCues.response(p,event),fast)
+  }
+  return {init,render,pulse,cue,card,tiny,islet}
 })()
 
 ;
@@ -3203,21 +4281,23 @@ try {
 }catch{}
 function save(){try{localStorage.setItem('hexachime-v1',JSON.stringify(prefs))}catch{}}
 const reduced=()=>prefs.reduce??motionPref.matches
-const state={phase:'title',runToken:0,ante:1,board:new Map(),relics:[],masterDeck:[],hand:[],selected:0}
+const state={phase:'title',runToken:0,ante:1,charter:'classic',pendingCharter:'classic',board:new Map(),spots:new Map(),relics:[],masterDeck:[],hand:[],selected:0,crafts:0,removals:0,dust:0}
 const owns=id=>state.relics.includes(id)
 const playing=()=>state.phase==='play'&&!modal.open&&!busy
 const ico=id=>`<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`
 const badge=id=>`<svg class="relicIcon" viewBox="0 0 64 64" aria-hidden="true"><use href="#${id}"/></svg>`
 const dust=n=>`<span class="dust" aria-label="铜钱 ${format(n)} 文">${ico('dust')}<b>${format(n)}</b><span>文</span></span>`
-const cardName=t=>(t.gilded?'描金·':'')+tiles[t.type].name
+const cardName=t=>(t.gilded?'描金·':'')+tiles[t.type].name+(t.seal&&seals[t.seal]?'〔'+seals[t.seal].short+'〕':'')
 const note=(label,text)=>`<div class="note"><span>${label}</span><b>${text}</b></div>`
 const btn=(cmd,text,cls='',disabled=false)=>`<button class="${cls}" data-do="${cmd}" ${disabled?'disabled':''}>${text}</button>`
 const sequenceSpot=k=>(coords.get(k).col+coords.get(k).row/2)/2
 let sequence=0, preview=null, busy=false, touchKey=null, toastTimer, keyboardKey='0,0'
-const newCard=(type,gilded=false)=>({uid:++sequence,type,gilded})
+const newCard=(type,gilded=false,seal=null)=>({uid:++sequence,type,gilded:Boolean(gilded),seal:seal||null})
+const resolveContext=()=>({route:state.route,spots:state.spots,charter:state.charter||'classic',ante:state.ante,dust:state.dust})
+
 function notify(text){
   const el=$('#toast');el.textContent=text;el.hidden=false
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2000)
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2200)
 }
 function renderTools(){
   $('#speed').hidden=state.phase==='title'
@@ -3248,7 +4328,7 @@ function switchView(phase){
 }
 function titleScreen(){
   sound.stop()
-  Object.assign(state,{ante:1,route:null,relics:[],board:new Map(),masterDeck:[],last:null,won:false,hand:[]})
+  Object.assign(state,{ante:1,route:null,relics:[],board:new Map(),spots:new Map(),masterDeck:[],last:null,won:false,hand:[]})
   switchView('title')
   $('#endless').classList.toggle('moored',!!mooredGame())
   $('#records').textContent=[
@@ -3257,10 +4337,12 @@ function titleScreen(){
     prefs.best?'单步最高 '+compact(prefs.best)+' 分':''
   ].filter(Boolean).join('　·　')
 }
-function start(route=null){
+function start(route=null,charterId=state.pendingCharter||'classic'){
   sequence=0
-  Object.assign(state,{ante:1,route,dust:0,removals:0,total:0,best:0,longest:0,gilds:0,relics:[],bestCard:'',completed:0,
-    masterDeck:types.flatMap(t=>Array.from({length:tiles[t].count},()=>newCard(t)))})
+  const chosen=Object.hasOwn(charters,charterId)?charterId:'classic'
+  const spec=charters[chosen]
+  Object.assign(state,{ante:1,charter:chosen,pendingCharter:chosen,route,dust:spec.dust||0,removals:0,crafts:0,total:0,best:0,longest:0,gilds:0,relics:[],bestCard:'',completed:0,
+    masterDeck:buildCharterDeck(chosen,newCard)})
   level()
 }
 const stageName=()=>state.route?'无尽 '+state.ante:chapter(state.ante)
@@ -3270,14 +4352,17 @@ function sail(index){
   const continuing=pages.at(-1).arg==='continue'
   const route=voyageOptions(continuing?state.ante+1:1)[index]
   if(!route)return
-  if(!continuing)return start(route)
+  if(!continuing)return start(route,state.pendingCharter||'classic')
   state.ante++;state.route=route;level()
 }
 function level(){
   sound.stop()
   const {ante,route}=state
-  Object.assign(state,{board:openingBoard(ante,route),score:0,target:route?voyageTarget(ante):targetFor(ante),
-    moves:10,fulfilled:false,discards:owns('stardust_glass')?4:2,
+  const opening=openingBoard(ante,route)
+  const spots=stageSpots(ante,opening,state.relics,state.charter||'classic')
+  const swaps=2+(charters[state.charter]?.extraSwaps||0)+(owns('stardust_glass')?2:0)
+  Object.assign(state,{board:opening,spots,score:0,target:route?voyageTarget(ante):targetFor(ante),
+    moves:10,fulfilled:false,discards:swaps,
     hand:[],draw:shuffled(state.masterDeck.map(c=>({...c}))),discard:[],selected:0,last:null,won:false,levelBest:0})
   refill()
   if(!route){prefs.highest=Math.max(prefs.highest,ante);save()}
@@ -3327,8 +4412,8 @@ function updateBrief(r=null){
   const brief=$('#brief')
   const pending=r&&!route&&!fulfilled&&metRequest(ante,preview)
   const triggered=r?.events.some(e=>e.routeName)
-  const name=route?route.name:fulfilled?'已达成':pending?'可达成':'乡约'
-  const detail=route?route.condition+' ×'+route.times:requests[ante-1][1]+(fulfilled&&(state.phase==='play'||state.won)?' +'+requestBonus+' 文':'')
+  const name=route?route.name:fulfilled?'已达成':pending?'可达成':tideFor(ante).name
+  const detail=route?route.condition+' ×'+route.times:requests[(ante-1)%requests.length][1]+(fulfilled&&(state.phase==='play'||state.won)?' +'+requestBonus+' 文':'')
   brief.classList.toggle('lit',!!(fulfilled||pending||triggered))
   brief.innerHTML=`<b>${name}</b><span>${detail}</span>${ico('go')}`
 }
@@ -3366,10 +4451,11 @@ function reading({name,label,value,base,mult,text,stamp,action,tip}){
 }
 function resting(){
   const t=state.hand[state.selected],l=state.last
-  if(!t)return reading({name:'选一张手牌',text:'在水格上试摆，再决定放在哪儿。'})
+  if(!t)return reading({name:'选一张手牌',text:'在水格或水脉灵眼上试摆，再决定落在哪儿。'})
   const info=tiles[t.type]
-  const teach=state.moves===10?(matchMedia('(pointer:coarse)').matches?'点水格试摆，再点落子。':'可落在任意水格。'):''
-  reading({name:cardName(t),label:'牌面 '+info.base+' 分',text:teach+info.rule,action:'地块规则',tip:l?'上步 +'+compact(l.r.finalScore)+' ›':'先试摆，再落子'})
+  const sealNote=t.seal&&seals[t.seal]?'【'+seals[t.seal].name+'】'+seals[t.seal].rule:''
+  const teach=state.moves===10?(matchMedia('(pointer:coarse)').matches?'点水格试摆，再点落子。':'留意水面灵眼，围出三角或满庭更有回响。'):''
+  reading({name:cardName(t),label:'牌面 '+info.base+' 分',text:teach+info.rule+sealNote,action:'地块规则',tip:l?'上步 +'+compact(l.r.finalScore)+' ›':'先试摆，再落子'})
   $('#live').textContent=cardName(t)+'，'+info.rule
 }
 function resetPreview(){
@@ -3403,33 +4489,53 @@ function discard(){
 }
 const dirNames=['右','右下','左下','左','左上','右上']
 function forecast(p){
+  const parts=[]
+  if(p.r.spot){
+    const s=p.r.spot
+    parts.push(s==='well'?'踏涌流泉眼（+15 分，+0.35×）。':s==='gold'?(p.card.gilded?'浮金叠映（×1.35）。':'浮金浅滩当场描金！'):'泊旧渡木桩（+2 文，换牌 +1）。')
+  }
+  parts.push(explainTile(p))
+  if(p.r.events.some(e=>e.bridgeSpan))parts.push('补齐石桥对岸，石桥合龙回响！')
+  if(p.r.formations?.length)parts.push('达成'+p.r.formations.map(f=>'「'+f.name+'」').join('、')+'！')
   const craft=p.r.events.find(e=>e.craftName)
-  return explainTile(p)+(craft?'巧作 ×'+format(craft.delta)+'。':'')
+  if(craft)parts.push('巧作 ×'+format(craft.delta)+'。')
+  return parts.filter(Boolean).join('')
 }
 function explainTile(p){
   const {card,k,r,before}=p
   const t=card.type,active=id=>r.events.some(e=>e.relicId===id)
   const near=around(before,k)
-  if(t==='tea'&&r.coins)return r.coins+' 处客源，加 '+r.coins*20+' 分，得 '+r.coins+' 文。'+(r.swaps?'本关换牌再添 1 次。':'')
+  if(t==='tea'){
+    const patrons=near.filter(a=>['hamlet','bridge','boat','loom'].includes(before.get(a).type)).length
+    if(patrons)return patrons+' 处客源回应，得 '+r.coins+' 文铜钱'+(r.swaps?'，换牌 +' +r.swaps+' 次':'')+'。'
+  }
   if(t==='bridge'){
-    const pairs=r.comboCount/2
-    return pairs?'接通 '+pairs+' 对邻格，加 '+pairs*40+' 分，倍率加 '+format(pairs*.6)+'。':'在两格之间架桥，桥和两岸要排成一直线。'
+    const sides=coords.get(k).adjacent
+    let pairs=0
+    for(let i=0;i<3;i++)if(before.has(sides[i])&&before.has(sides[i+3]))pairs++
+    if(pairs)return '接通 '+pairs+' 对邻格，每岸加 22 分，倍率加 '+format(pairs*.65)+'。'
+    if(near.length)return '单岸筑埠加 12 分、倍率加 0.2；日后补齐对岸石桥还会回响。'
+    return '在两格之间架桥，或先筑单岸桥埠待日后合龙。'
   }
   if(t==='boat'){
-    const water=r.events.filter(e=>e.kind==='multAdd'&&!e.relicId).reduce((sum,e)=>sum+2*e.delta,0)
-    return water?'靠岸 '+r.comboCount+' 处，经过 '+water+' 格空水，倍率加 '+format(water*.5)+'。':'船与岸之间至少隔一格空水，紧挨着会挡住水路。'
+    const arches=r.events.filter(e=>e.archPass).length
+    const banks=r.events.filter(e=>e.countsAsCombo&&!e.archPass&&!e.spotKind&&!e.formation&&!e.bridgeSpan).length
+    if(banks)return '靠岸 '+banks+' 处'+(arches?'，穿桥过拱 '+arches+' 座':'')+'。'
+    return '沿六向隔空水或穿石桥靠岸，紧挨非石桥地块会挡住水路。'
   }
-  if(t==='loom'&&r.comboCount){
-    const homes=near.filter(a=>before.get(a).type==='hamlet').length
-    return '收丝于 '+(r.comboCount-homes)+' 处桑园，邻近 '+homes+' 座村舍。'
+  if(t==='loom'){
+    const town=near.filter(a=>['hamlet','tea','bridge'].includes(before.get(a).type)).length
+    const mul=Array.from(before.values()).filter(x=>x.type==='mulberry').length
+    if(town||mul)return (mul?'收丝于 '+mul+' 处桑园':'')+(mul&&town?'，':'')+(town?'邻接 '+town+' 处市井桥埠':'')+'。'
   }
-  if(t==='mulberry'&&r.comboCount){
-    const mills=r.events.filter(e=>e.countsAsCombo&&before.get(e.key).type==='loom').length
+  if(t==='mulberry'){
+    const mills=Array.from(before.values()).filter(x=>x.type==='loom').length
+    const local=near.filter(a=>before.get(a).type==='mulberry'||tagged(before.get(a),'field')||tagged(before.get(a),'spring')).length
     const water=near.some(a=>tagged(before.get(a),'spring'))
-    return (r.comboCount-mills)+' 处邻地回应。'+(water?'临水，倍率加 0.8。':'')+(mills?mills+' 座织坊，倍率加 '+format(mills*.5)+'。':'')
+    if(local||mills)return (local?local+' 处邻地回应。':'')+(water?'临水倍率 +0.8。':'')+(mills?mills+' 座织坊隔水呼应。':'')
   }
   if(active('dew_bottle')){
-    if(!r.dew)return '牌库已全是描金，本步倍率再加 0.5。'
+    if(!r.dew)return '牌库已全描金，本步倍率加 0.5。'
     const drawn=r.events.find(e=>e.kind==='dew').label
     return drawn==='晨露'?'下关起，随机一张普通牌永久描金。':drawn+'。'
   }
@@ -3443,40 +4549,40 @@ function explainTile(p){
       }
       first.set(type,a)
     }
-    if(near.length)return '邻居有 '+near.length+' 种，每种加 12 分，倍率加 0.3。'
+    if(near.length)return '汇聚 '+near.length+' 种邻居'+(near.length>=4?'，烟火成集再乘 1.3！':'，每种加 14 分、倍率加 0.35。')
   }
   if(t==='spring'&&near.length){
-    const land=near.filter(a=>tagged(before.get(a),'grove')||tagged(before.get(a),'field')).length
+    const landCount=near.filter(a=>tagged(before.get(a),'grove')||tagged(before.get(a),'field')||['mulberry','tea'].includes(before.get(a).type)).length
     const water=near.filter(a=>tagged(before.get(a),'spring')).length
-    if(land||water>=2)return (land?land+' 格回应，倍率加 '+format(land*.4)+'。':'')+(water>=2?'清泉与莲灯共 '+water+' 格，倍率加 1。':'')
+    if(landCount||water>=1)return (landCount?'滋养 '+landCount+' 格加分添倍率。':'')+(water>=1?'双泉汇流倍率加 0.8。':'')
   }
   if(t==='field'){
     const n=cluster(r.next,k).length
-    if(n>1)return '连成 '+n+' 格，整片加 '+(n*15)+' 分。'+(active('harvest_scythe')?'镰刀另计。':'牌面分另计。')
+    if(n>1)return '连成 '+n+' 格田畴'+(n>=4?'（丰收连畴倍率 +0.5）':'')+'。'+(active('harvest_scythe')?'割稻镰另计。':'')
   }
   if(t==='grove'&&near.some(x=>tagged(before.get(x),'grove'))){
     const n=near.filter(x=>tagged(before.get(x),'grove')).length
-    return n+' 处松林或莲灯回应，双方各加 10 分。'+(n>=3?'倍率再加 0.5。':'')
+    return n+' 处松林或莲灯呼应，双方各加 12 分、倍率加 0.2。'+(n>=2?'成林再加 0.4×。':'')
   }
   if(t==='monolith'&&near.length){
     const beforeCount=near.filter(a=>before.get(a).gilded).length
-    const newCount=r.gildedTargets.length
-    return (beforeCount?beforeCount+' 格已有描金，逐格乘 1.5，再计描金。':'')+(newCount?newCount+' 格新得本关描金，这次不乘。':'')
+    const newCount=r.gildedTargets.filter(x=>x!==k).length
+    return (beforeCount?beforeCount+' 格已有描金逐格乘 1.5。':'')+(newCount?newCount+' 格新添本关描金并加分。':'')
   }
-  if(t==='sanctuary'&&near.length)return near.length+' 个邻格各加 10 分，本关内每次触发再加 10 分。'
+  if(t==='sanctuary'&&near.length)return near.length+' 个邻格各加 12 分、倍率加 0.2，并挂上本关灯彩。'
   if(t==='windmill'&&near.length){
     const n=r.events.filter(e=>e.kind==='retrigger').length
-    if(n)return '带动稻田、村舍共 '+n+' 次。'+(active('breeze_gear')?'已计入水轮轴多带动的一轮。':'')
+    if(n)return '带动周围地块再发动 '+n+' 次。'+(active('breeze_gear')?'已计水轮轴双轮。':'')
   }
   if(active('center_altar'))return '落在正中，湖心灯台让结算倍率乘 2.5。'
-  if(active('compass'))return '落在外圈，船家罗盘让牌面分从 '+tiles[t].base+' 变成 '+(tiles[t].base*2)+'。'
+  if(active('compass'))return '落在外圈，船家罗盘让牌面分翻倍。'
   return tiles[t].rule
 }
 function inspect(k,touch=false){
   if(!playing()||!coords.has(k)||state.board.has(k))return
   const card=state.hand[state.selected]
   if(!card)return
-  const r=resolve(state.board,card,k,state.relics,state.masterDeck,state.route)
+  const r=resolve(state.board,card,k,state.relics,state.masterDeck,resolveContext())
   if(!r)return
   keyboardKey=k;touchKey=touch?k:null
   preview={k,card,r,before:state.board}
@@ -3487,18 +4593,17 @@ function inspect(k,touch=false){
   markRelics(r.events.findLast(e=>e.relicId)?.relicId)
   const {col,row}=coords.get(k)
   $('#tray').style.setProperty('--bearing',(Math.atan2(row*.745,col+row/2)*180/Math.PI+45)+'deg')
-  const stamp=state.score+r.finalScore>=state.target?'可过关':''
+  const stamp=state.score+r.finalScore>=state.target?'可过关':r.formations?.length?r.formations[0].name:''
   reading({name:cardName(card),label:'预计'+(r.comboCount?' · '+r.comboCount+' 连击':''),value:'+'+compact(r.finalScore),base:r.finalBase,mult:r.finalMult,stamp,text:forecast(preview),action:'逐项计分',tip:touch?'再点落子':''})
   $('#live').textContent=cardName(card)+'，预计加 '+r.finalScore+' 分，'+r.comboCount+' 连击。'+stamp
 }
-
 
 // Consecutive stat changes can share a beat. Keep the unmodified events on the receipt.
 function partition(p){
   const beats=[]
   for(const e of p.r.events){
     const current=beats.at(-1)
-    if(!current||e.countsAsCombo||e.relicId||e.craftName||e.routeName||current[0].relicId)beats.push([e])
+    if(!current||e.countsAsCombo||e.relicId||e.formation||e.craftName||e.routeName||current[0].relicId||current[0].formation)beats.push([e])
     else current.push(e)
   }
   return beats
@@ -3508,7 +4613,7 @@ function describe(e){
     case 'base':return '基础分 +'+format(e.delta)
     case 'multAdd':return '倍率 +'+format(e.delta)
     case 'multMul':return '倍率 ×'+format(e.delta)
-    case 'gildConvert':return '获得本关描金'
+    case 'gildConvert':return e.spotKind==='gold'?'浮金浅滩赋予描金':'获得本关描金'
     case 'dew':return e.label==='晨露'?'下关起随机一张牌获得描金':e.label
     default:return '再发动一次'
   }
@@ -3516,11 +4621,18 @@ function describe(e){
 function cause(p,e){
   if(e.routeName)return e.routeName
   if(e.craftName)return e.craftName
+  if(e.formation)return e.formation
+  if(e.tideName)return '水势·'+e.tideName
+  if(e.charterName)return e.charterName
+  if(e.spotKind)return spotTypes[e.spotKind].name
+  if(e.sealId)return seals[e.sealId].name
   if(e.relicId)return relicData[e.relicId][0]
+  if(e.archPass)return '穿桥过拱'
+  if(e.bridgeSpan)return '石桥合龙'
   const t=p.r.next.get(e.key).type
   if(e.kind==='multAdd'&&t==='windmill'&&e.countsAsCombo)return '水车带动'
   if(e.kind==='multMul'&&!e.countsAsCombo)return '描金'
-  if(e===p.r.events.find(x=>x.kind==='base'))return tiles[t].name+'落下'
+  if(e===p.r.events.find(x=>x.kind==='base'&&!x.relicId&&!x.tideName))return tiles[t].name+'落下'
   return tiles[t].name
 }
 function flash(el){
@@ -3532,11 +4644,13 @@ function animateRelic(id){
   const turns={
     bellflower:['0deg','-19deg','12deg','-6deg','0deg'],
     breeze_gear:['0deg','45deg'],harvest_scythe:['0deg','20deg','-23deg','0deg'],
-    stardust_glass:['0deg','-16deg','10deg','-4deg','0deg'],compass:['0deg','6deg','-5deg','0deg']
+    stardust_glass:['0deg','-16deg','10deg','-4deg','0deg'],compass:['0deg','6deg','-5deg','0deg'],
+    silk_shuttle:['0deg','-14deg','14deg','0deg'],courtyard_drum:['0deg','12deg','-10deg','0deg'],
+    oar_lantern:['0deg','-12deg','8deg','0deg']
   }
   const motion=turns[id]?{rotate:turns[id]}:id==='mason_seal'?{translate:['0 -7px','0 2px','0 0'],scale:[1.15,.92,1]}:
-    id==='dew_bottle'?{rotate:['0deg','-28deg','0deg'],translate:['0 0','0 -5px','0 0']}:
-    {filter:['brightness(1)','brightness(1.65) drop-shadow(0 0 4px #ffbf56)','brightness(1)'],scale:[1,1.09,1]}
+    id==='dew_bottle'||id==='tea_stove'?{rotate:['0deg','-18deg','0deg'],translate:['0 0','0 -5px','0 0']}:
+    {filter:['brightness(1)','brightness(1.65) drop-shadow(0 0 4px #ffbf56)','brightness(1)'],scale:[1,1.1,1]}
   el.animate?.(motion,{duration:480/prefs.speed,easing:'ease-out'})
 }
 function boardLock(value){
@@ -3554,24 +4668,31 @@ async function perform(p,replay=false){
   const fast=prefs.speed===2
   const {k,r,card}=p
   const snapshot=new Map(p.before)
-  snapshot.set(k,r.next.get(k))
+  const initial={...card,permBonus:0}
+  snapshot.set(k,initial)
   pieces.render(snapshot,null,state.relics)
-  pieces.pulse(k,true,'base',fast)
+  pieces.pulse(k,true,'base',fast,'+'+tiles[card.type].base)
   sound.place(card.type,sequenceSpot(k))
   const beats=partition(p),limit=beats.length>17?Math.ceil(beats.length/16):1
-  let count=0
+  let count=0,formationIndex=0
   for(let i=0;i<beats.length;){
     const slice=beats.slice(i,i+limit),end=slice.at(-1).at(-1)
-    let heard=false,fx=false
+    let heard=false,fx=false,formed=false
     for(const group of slice){
       const e=group[0]
       for(const event of group)if(event.kind==='gildConvert'||(card.type==='sanctuary'&&event.countsAsCombo)){
         snapshot.set(event.key,r.next.get(event.key));pieces.render(snapshot,null,state.relics)
       }
+      if(e.formation&&!formed){
+        formed=true
+        sound.formation(e.formation==='三角成景'?'triad':'crown',count)
+      }
       if(e.countsAsCombo){
-        if(!heard)sound.beat(r.next.get(e.key).type,count,e.kind,prefs.speed===2||beats.length>10,sequenceSpot(e.key))
+        if(!heard&&!e.formation)sound.beat(r.next.get(e.key).type,count,e.kind,prefs.speed===2||beats.length>10,sequenceSpot(e.key))
         count++;heard=true
-        pieces.pulse(e.key,false,e.kind,prefs.speed===2)
+        const callout=e.formation||(e.kind==='gildConvert'?'描金':e.kind==='retrigger'?'再动':e.label)
+        pieces.cue(p,e,e.formation?r.formations[formationIndex++]:null,prefs.speed===2)
+        pieces.pulse(e.key,false,e.formation?'formation':e.kind,prefs.speed===2,callout)
       }
       if(e.relicId){
         if(!fx)sound.relic(e.relicId,count)
@@ -3582,9 +4703,9 @@ async function perform(p,replay=false){
     }
     const group=slice.at(-1),e=group[0]
     reading({name:tiles[card.type].name,label:replay?'重听':count?count+' 连击':'落子',value:'+'+compact(roundScore(end.afterBase*end.afterMult)),
-      base:end.afterBase,mult:end.afterMult,text:cause(p,e)+'　'+group.slice(0,2).map(describe).join('，')})
+      base:end.afterBase,mult:end.afterMult,stamp:e.formation||'',text:cause(p,e)+'　'+group.slice(0,2).map(describe).join('，')})
     i+=slice.length
-    if(!document.hidden)await wait((reduced()?Math.min(65,720/beats.length):Math.min(225,2280/Math.ceil(beats.length/limit)))/prefs.speed)
+    if(!document.hidden)await wait((reduced()?Math.min(65,720/beats.length):Math.min(220,2250/Math.ceil(beats.length/limit)))/prefs.speed)
     if(p.token!==state.runToken)return false
   }
   pieces.render(r.next,null,state.relics)
@@ -3593,7 +4714,7 @@ async function perform(p,replay=false){
 async function place(k){
   if(!playing())return
   const card=state.hand[state.selected]
-  const r=resolve(state.board,card,k,state.relics,state.masterDeck,state.route)
+  const r=resolve(state.board,card,k,state.relics,state.masterDeck,resolveContext())
   if(!r)return
   for(const key of r.gildedTargets)r.next.get(key).temporary=true
   const p={before:state.board,card,k,r,token:state.runToken}
@@ -3629,10 +4750,18 @@ async function place(k){
   else{
     renderHud()
     moor()
-    if(reshuffle){sound.ui('shuffle');notify('弃牌已重洗')}
-    if(r.dew)notify(r.events.find(e=>e.kind==='dew').label)
-    if(r.coins)notify('茶钱 +'+r.coins+' 文'+(r.swaps?'　·　换牌 +1 次':''))
-    if(justMet)notify('乡约已成，过关多得 '+requestBonus+' 文')
+    const notes=[]
+    if(reshuffle){sound.ui('shuffle');notes.push('弃牌已重洗')}
+    if(r.dew)notes.push(r.events.find(e=>e.kind==='dew').label)
+    if(r.formations?.length)notes.push('达成'+r.formations.map(f=>f.name).join('、'))
+    if(r.coins||r.swaps){
+      const parts=[]
+      if(r.coins)parts.push('铜钱 +'+r.coins+' 文')
+      if(r.swaps)parts.push('换牌 +'+r.swaps+' 次')
+      notes.push(parts.join(' · '))
+    }
+    if(justMet)notes.push('乡约已成，过关多得 '+requestBonus+' 文')
+    if(notes.length)notify(notes.slice(0,2).join('　·　'))
     $('#live').textContent='本步加 '+r.finalScore+' 分，还差 '+(state.target-state.score)+' 分。'
     if(!reduced())$('#hand .card:last-child')?.animate?.([{translate:'14px 16px',opacity:0},{}],{duration:220})
   }
@@ -3648,7 +4777,7 @@ async function replay(){
 function resultReading(){
   const {card,r}=state.last
   reading({name:cardName(card),label:'最后一步',value:'+'+compact(r.finalScore),base:r.finalBase,mult:r.finalMult,
-    text:r.comboCount+' 连击。本关单步最高 '+format(state.levelBest)+' 分。',stamp:state.won?'已过关':'',action:'逐项计分'})
+    text:r.comboCount+' 连击。'+(r.formations?.length?'达成'+r.formations.map(f=>f.name).join('、')+'。':'')+'本关单步最高 '+format(state.levelBest)+' 分。',stamp:state.won?'已过关':'',action:'逐项计分'})
 }
 function finishLevel(won){
   const {ante,moves,score,target,route,fulfilled}=state
@@ -3661,51 +4790,53 @@ function finishLevel(won){
   moor()
   renderLedger();resultReading()
   const final=!route&&ante===8&&won
-  const line=won?(route?route.name+' · 已渡 '+ante+' 程':endings[ante-1]):'还差 '+format(target-score)+' 分。'
-  const tea=state.last.r.coins
-  const detail=won?'过关 '+rewardFor(ante)+'<span>　余步 +'+moves*2+'</span>'+(fulfilled?'<span>　乡约 +'+requestBonus+'</span>':'')+(tea?'<span>　茶钱 +'+tea+'</span>':'')+'<b>　共 '+(reward+tea)+' 文</b>':(route?'无尽止步第 '+ante+' 程。':'')+'本关单步最高 '+compact(state.levelBest)+' 分。'
+  const line=won?(route?route.name+' · 已渡 '+ante+' 程':endings[(ante-1)%endings.length]):'还差 '+format(target-score)+' 分。'
+  const extraCoins=state.last.r.coins
+  const detail=won?'过关 '+rewardFor(ante)+'<span>　余步 +'+moves*2+'</span>'+(fulfilled?'<span>　乡约 +'+requestBonus+'</span>':'')+(extraCoins?'<span>　本步 +'+extraCoins+'</span>':'')+'<b>　共 '+(reward+extraCoins)+' 文</b>':(route?'无尽止步第 '+ante+' 程。':'')+'本关单步最高 '+compact(state.levelBest)+' 分。'
   $('#result').innerHTML=`<div class="finishCopy"><h2>${line}</h2><p>${detail}</p></div><div class="choices">
     ${btn('replay',ico('replay')+'重听这一步')}${btn('stats','本局记录')}
-    ${!won?btn('home','回标题'):final?btn('start','重新开局'):''}
-    ${btn(won?'shop':route?'endless':'start',(won?(final?'继续无尽':'前往渡口'):route?'再游无尽':'再开一局')+ico('go'),'primary')}</div>`
+    ${!won?btn('home','回标题'):final?btn('charters','重新开局'):''}
+    ${btn(won?'shop':route?'endless':'charters',(won?(final?'继续无尽':'前往渡口'):route?'再游无尽':'再开一局')+ico('go'),'primary')}</div>`
   sound.finish(won,final);$('#live').textContent=line+$('.finishCopy p').textContent
 }
-
 
 ;
 // One local endless voyage. Only write settled turns and purchases. Serialized
 // cards and route IDs are data, never executable rules or HTML.
-const voyageKey='hexachime-voyage-v1'
-const runCounts=['ante','dust','removals','total','best','longest','gilds','completed','score','moves','discards','levelBest']
+const voyageKey='hexachime-voyage-v2'
+const runCounts=['ante','dust','removals','crafts','total','best','longest','gilds','completed','score','moves','discards','levelBest']
 function mooredGame(){
   try{
     const data=JSON.parse(localStorage.getItem(voyageKey))
     if(!data)return null
     const count=n=>Number.isFinite(n)&&n>=0&&Number.isInteger(n)
-    if(!runCounts.every(k=>count(data[k]))||data.ante<1||data.moves>10||data.discards>4+10-data.moves)return null
+    if(!runCounts.every(k=>count(data[k]))||data.ante<1||data.moves>10||data.discards>8+10-data.moves)return null
+    const charter=typeof data.charter==='string'&&Object.hasOwn(charters,data.charter)?data.charter:'classic'
     const route=voyageOptions(data.ante).find(r=>r.name===data.route)
     if(!route||!['play','shop','result'].includes(data.phase))return null
-    const card=t=>types.includes(t.type)&&typeof t.gilded==='boolean'
+    const validSeal=s=>s==null||(typeof s==='string'&&Object.hasOwn(seals,s))
+    const card=t=>t&&types.includes(t.type)&&typeof t.gilded==='boolean'&&validSeal(t.seal)
     const validId=id=>typeof id==='string'&&Object.hasOwn(relicData,id)
-    if(!data.relics.every(validId)||data.relics.length>5||!data.masterDeck.every(t=>card(t)&&count(t.uid))||data.masterDeck.length<6)return null
-    if(data.bestCard&&!types.some(type=>[false,true].some(gilded=>cardName({type,gilded})===data.bestCard)))return null
-    const run={phase:data.phase,route,relics:data.relics,masterDeck:data.masterDeck,bestCard:data.bestCard||'',
-      last:null,fulfilled:false,won:data.phase!=='play',target:voyageTarget(data.ante),board:new Map()}
+    if(!Array.isArray(data.relics)||!data.relics.every(validId)||data.relics.length>5)return null
+    if(!Array.isArray(data.masterDeck)||!data.masterDeck.every(t=>card(t)&&count(t.uid))||data.masterDeck.length<6)return null
+    const run={phase:data.phase,charter,route,relics:data.relics,masterDeck:data.masterDeck,bestCard:typeof data.bestCard==='string'?data.bestCard:'',
+      last:null,fulfilled:false,won:data.phase!=='play',target:voyageTarget(data.ante),board:new Map(),spots:new Map()}
     for(const k of runCounts)run[k]=data[k]
     if(run.phase==='play'){
-      const {hand,draw,discard,board,selected}=data
-      if(!run.moves||hand.length!==(run.relics.includes('blueprint')?4:3)||!count(selected)||selected>=hand.length)return null
+      const {hand,draw,discard,board,spots,selected}=data
+      if(!run.moves||!Array.isArray(hand)||hand.length!==(run.relics.includes('blueprint')?4:3)||!count(selected)||selected>=hand.length)return null
       const pack=[...hand,...draw,...discard]
       const ids=new Set(pack.map(c=>c.uid))
       if(!pack.every(card)||ids.size!==pack.length||pack.length!==run.masterDeck.length||
         !run.masterDeck.every(t=>ids.has(t.uid)))return null
-      if(!board.every(([k,t])=>coords.has(k)&&card(t)&&count(t.permBonus)))return null
-      Object.assign(run,{hand,draw,discard,board:new Map(board),selected})
+      if(!Array.isArray(board)||!board.every(([k,t])=>coords.has(k)&&card(t)&&count(t.permBonus)))return null
+      const spotEntries=Array.isArray(spots)?spots.filter(([k,s])=>coords.has(k)&&Object.hasOwn(spotTypes,s)):[]
+      Object.assign(run,{hand,draw,discard,board:new Map(board),spots:new Map(spotEntries),selected})
       if(run.board.size!==12-run.moves)return null
     }
     if(run.phase==='shop'){
       const {offers,supplies,refresh}=data
-      if(!count(refresh)||offers.length!==2||supplies.length!==3||
+      if(!count(refresh)||!Array.isArray(offers)||offers.length<2||offers.length>3||!Array.isArray(supplies)||supplies.length!==3||
         !offers.every(a=>validId(a.id)&&count(a.price))||
         !supplies.every(a=>card(a)&&!a.id&&count(a.price)))return null
       Object.assign(run,{offers,supplies,refresh})
@@ -3715,14 +4846,14 @@ function mooredGame(){
 }
 function forgetVoyage(){try{localStorage.removeItem(voyageKey)}catch{}}
 function moor(){
-  const {route,phase,masterDeck,relics,bestCard}=state
+  const {route,phase,charter,masterDeck,relics,bestCard}=state
   if(!route)return false
   if(phase==='result'&&!state.won)return forgetVoyage()
-  const data={phase,route:route.name,masterDeck,relics,bestCard}
-  for(const k of runCounts)data[k]=state[k]
+  const data={phase,charter:charter||'classic',route:route.name,masterDeck,relics,bestCard}
+  for(const k of runCounts)data[k]=state[k]??0
   if(phase==='play'){
-    const {board,hand,selected,draw,discard}=state
-    Object.assign(data,{board:[...board],hand,draw,discard,selected:Math.max(0,selected)})
+    const {board,spots,hand,selected,draw,discard}=state
+    Object.assign(data,{board:[...board],spots:[...(spots||[])],hand,draw,discard,selected:Math.max(0,selected)})
   }
   if(phase==='shop'){
     const {offers,supplies,refresh}=state
@@ -3788,48 +4919,99 @@ function showPage(){
   ;(target||$('#dialog [data-do="close"]')).focus({preventScroll:true})
   $('#page').scrollTop=scroll
 }
+function syncCharterButton(){
+  const el=$('#charterPick')
+  if(!el)return
+  const id=state.pendingCharter||'classic'
+  const c=charters[id]||charters.classic
+  el.innerHTML=`<span>船契 · <b>${c.name}</b></span><small>${c.tag} ›</small>`
+}
 function ruleText(t){
   const info=tiles[t.type]
-  return `<p>${info.rule}${info.detail}</p>${t.gilded?`<p class="emph">${t.temporary?'本关描金':'描金'} · 落下或触发时，倍率乘 ${owns('resonance_gem')?'1.75':'1.4'}。</p>`:''}${t.permBonus?`<p>莲灯灯彩 · 本关每次触发再加 ${t.permBonus} 分。</p>`:''}${t.landmark?'<p class="minorText">水路自带的地块，过关后不进牌库。</p>':''}`
+  const gildRate=(owns('resonance_gem')?1.75:1.4)+(state.charter==='gilded'?.1:0)
+  return `<p>${info.rule}${info.detail}</p>`+
+    (t.gilded?`<p class="emph">${t.temporary?'本关描金':'描金'} · 落下或被带动回应时，倍率乘 ${format(gildRate)}。</p>`:'')+
+    (t.seal&&seals[t.seal]?`<p class="emph">${seals[t.seal].name} · ${seals[t.seal].rule}</p>`:'')+
+    (t.permBonus?`<p>莲灯灯彩 · 本关每次回应再加 ${t.permBonus} 分。</p>`:'')+
+    (t.landmark?'<p class="minorText">水路自带的地块，过关后不进牌库。</p>':'')
 }
 function craftText(){
-  const {name,from,types,times}=craftBonus
-  return `${name} · 无尽第 ${from} 程起，落下${types.map(t=>tiles[t].name).join('、')}时，每次连击让倍率再乘 ${times}。`
+  const {name,from,types:tList,times}=craftBonus
+  return `${name} · 无尽第 ${from} 程起，落下${tList.map(t=>tiles[t].name).join('、')}时，每次连击让倍率再乘 ${times}。`
+}
+function charterSummary(spec){
+  return Object.entries(spec.deck).map(([t,n])=>tiles[t].name+'×'+n).join('、')
+}
+function chartersPage(){
+  const current=state.pendingCharter||'classic'
+  const icons={classic:'boat',silk:'loom',gilded:'monolith',harvest:'windmill'}
+  const cards=Object.entries(charters).map(([id,c])=>{
+    const chosen=id===current
+    const sample={type:icons[id],gilded:id==='gilded',seal:id==='harvest'?'echo':id==='silk'?'coin':null}
+    return `<div class="charterCard${chosen?' chosen':''}">
+      <div class="charterHead"><span class="charterThumb">${pieces.islet(sample)}</span>
+        <div><h3>${c.name} <small>${c.tag}</small></h3><p>${c.rule}</p></div>
+      </div>
+      <p class="minorText">牌库（${Object.values(c.deck).reduce((a,b)=>a+b,0)} 张）：${charterSummary(c)}</p>
+      <div class="choices">${btn('pickcharter:'+id,chosen?'当前已选':'选用此契')}${btn('sailcharter:'+id,'启航八关'+ico('go'),'primary')}</div>
+    </div>`
+  }).join('')
+  return ['启航船契 · 四大流派',`<p>不同船契自带专属的起始牌组与被动水韵，也可在选定后前往无尽模式。</p><div class="charterGrid">${cards}</div>`,true]
 }
 function waterChart(continuing){
   const n=continuing?state.ante+1:1
   const old=!state.route&&mooredGame()
+  const activeCharter=continuing?state.charter:(state.pendingCharter||'classic')
+  const charterBar=!continuing?tabs(Object.entries(charters).map(([id,c])=>['routecharter:'+id,c.name,id===activeCharter])):''
   const options=voyageOptions(n).map((route,i)=>{
     const board=openingBoard(n,route)
+    const spots=stageSpots(n,board,state.relics,activeCharter)
     const shores=Array.from(board.values(),cardName).join('、')
     const diagram=cells.map(k=>{
-      const {row,col}=coords.get(k),t=board.get(k)
-      return `<span class="chartSpot" style="left:${40+(col+row/2)*20}%;top:${37.5+row*18.75}%">${t?pieces.islet(t):''}</span>`
+      const {row,col}=coords.get(k),t=board.get(k),sp=!t&&spots.get(k)
+      return `<span class="chartSpot${sp?' spot-'+sp:''}" style="left:${40+(col+row/2)*20}%;top:${37.5+row*18.75}%">${t?pieces.islet(t):''}</span>`
     }).join('')
     return btn('sail:'+i,`<span class="chart" aria-hidden="true">${diagram}</span>
       <span class="routeCopy"><strong>${route.name} ${ico('go')}</strong><small>${shores}</small>
       <span>${route.condition}，倍率 <b>×${route.times}</b></span></span>`,'route')
   }).join('')
   return ['无尽模式 · 选水路',`<div class="sailing">
+    ${charterBar}
     <p><strong>第 ${n} 程　·　${placeFor(n)}</strong>　10 步内得 ${format(voyageTarget(n))} 分</p>
+    ${!continuing?`<p class="minorText">${charters[activeCharter].name}：${charters[activeCharter].rule}</p>`:''}
     ${old?`<p class="emph">选定水路后，将替换暂存的无尽第 ${old.ante} 程。</p>`:''}
     <div class="routes">${options}</div>
-    <p class="minorText">图中两处地块开局就在岸上，不占手牌。满足条件的每一步都能获得水路加成。过关后到渡口补给，再选下一程。</p>
+    <p class="minorText">图中两处地块开局就在岸上，彩色水格为本程水脉灵眼（泉眼、浮金、渡桩）。过关后到渡口补给，再选下一程。</p>
     ${n>=craftBonus.from?`<p class="emph">${craftText()}</p>`:''}
     ${continuing?btn('close','返回渡口','textLink'):''}</div>`,true]
 }
+function spotSummary(){
+  if(!state.spots?.size)return '无'
+  const counts={}
+  for(const [k,s] of state.spots){
+    if(!state.board.has(k))counts[s]=(counts[s]||0)+1
+  }
+  const list=Object.entries(counts).map(([s,n])=>spotTypes[s].name+'×'+n)
+  return list.length?list.join('、'):'已全部踏足'
+}
 function briefPage(){
-  const {route,ante,fulfilled,won}=state
+  const {route,ante,fulfilled,won,charter}=state
+  const cSpec=charters[charter||'classic']
   if(route){
     const names=Array.from(openingBoard(ante,route).values(),cardName).join('、')
     return [route.name+' · 第 '+ante+' 程',
       `<p class="emph">${route.condition}，本步结算倍率乘 ${route.times}。</p><p>${names}已在岸边。它们和手里的牌一样可以回应，只在这一程出现。</p>
-      <p>${craftText()}</p>${note('目标',format(state.target)+' 分')+note('无尽最远',prefs.farthest+' 程')}`]
+      <p>${craftText()}</p>${note('水面灵眼',spotSummary())+note('当前船契',cSpec.name+'（'+cSpec.tag+'）')+note('目标',format(state.target)+' 分')+note('无尽最远',prefs.farthest+' 程')}`]
   }
-  const [name,goal,hint,type]=requests[ante-1]
-  const mark=state.phase==='result'?(won&&fulfilled?'已得 '+requestBonus+' 文':'未获赏钱'):fulfilled?'已达成，过关领钱':'可选'
-  return ['乡约 · '+name,`<div class="sampleTile">${pieces.islet({type})}</div><p class="emph">${goal}　·　${mark}</p>
-    <p>${hint}</p><p class="minorText">完成乡约，过关时多得 ${requestBonus} 文铜钱。只要总分达标就能过关。</p>`+btn('tile:'+type,'看'+tiles[type].name+'的规则　›','textLink')]
+  const [name,goal,hint,type]=requests[(ante-1)%requests.length]
+  const tide=tideFor(ante)
+  const mark=state.phase==='result'?(won&&fulfilled?'已得 '+requestBonus+' 文':'未获赏钱'):fulfilled?'已达成，过关领钱':'可选 · +'+requestBonus+' 文'
+  return ['水势与乡约 · '+placeFor(ante),`<div class="sampleTile">${pieces.islet({type})}</div>
+    <p class="emph">水势「${tide.name}」 · ${tide.rule}</p>
+    <p class="emph">乡约「${name}」 · ${goal}（${mark}）</p>
+    <p>${hint}</p>
+    ${note('未踏灵眼',spotSummary())+note('当前船契',cSpec.name+' · '+cSpec.tag)}
+    <p class="minorText">完成乡约过关多得 ${requestBonus} 文铜钱；达成三角成景、满庭回响或长堤贯通更有额外高分。</p>`+btn('tile:'+type,'看'+tiles[type].name+'的规则　›','textLink')]
 }
 function relicContext(id){
   if(!owns(id))return ''
@@ -3840,35 +5022,84 @@ function relicContext(id){
     case 'bellflower':return p?'预计 '+p.r.comboCount+' 连击，'+(p.r.comboCount<4?'还差 '+(4-p.r.comboCount)+' 次。':'这一步就能触发。'):''
     case 'compass':return p&&coords.get(p.k).dist===2?'牌面分 '+tiles[p.card.type].base+' → '+tiles[p.card.type].base*2:''
     case 'dew_bottle':return '牌库还有 '+state.masterDeck.filter(x=>!x.gilded).length+' 张普通牌。'
+    case 'tea_stove':return '当前铜钱 '+state.dust+' 文，每次落子起始基础分 +'+(Math.floor(state.dust/10)*8)+'。'
     default:return p?.r.events.some(e=>e.relicId===id)?'这一步会触发。':''
   }
 }
 const tabs=buttons=>'<nav class="tabs">'+buttons.map(([id,text,on])=>btn(id,text,on?'chosen':'')).join('')+'</nav>'
-function atlas(arg){
-  const relic=arg==='relics'
-  const html=tabs([['atlas:tiles','地块 · 十二种',!relic],['atlas:relics','信物 · 十二件',relic]])+
-    (relic?`<div class="gallery relicList">${Object.keys(relicData).map(id=>btn('info:'+id,badge(id)+'<span>'+relicData[id][0]+'</span>')).join('')}</div>`:
-    `<div class="gallery">${types.map(t=>btn('tile:'+t,'<span class="card">'+pieces.card({type:t})+'</span>')).join('')}</div>`)
-  return ['图鉴',html,true]
+function systemsFolio(){
+  const block=(title,entries)=>entries.map(([name,rule])=>note(name,rule)).join('')
+  return `<div class="sysFolio">
+    <h3>三种空间阵势（落子成局自动触发）</h3>
+    ${block('阵势',Object.values(formations).map(f=>[f.name,f.rule]))}
+    <h3>三种水脉灵眼（每关自然浮现于水面）</h3>
+    ${block('灵眼',Object.values(spotTypes).map(s=>[s.name,s.rule]))}
+    <h3>三种渡口匠印（渡口匠作或稀有来牌）</h3>
+    ${block('匠印',Object.values(seals).map(s=>[s.name+'〔'+s.short+'〕',s.rule]))}
+  </div>`
 }
+function atlas(arg){
+  const mode=arg==='relics'?'relics':arg==='systems'?'systems':'tiles'
+  const nav=tabs([
+    ['atlas:tiles','地块 · 十二种',mode==='tiles'],
+    ['atlas:relics','信物 · 十八件',mode==='relics'],
+    ['atlas:systems','水局与匠印',mode==='systems']
+  ])
+  const body=mode==='relics'?
+    `<div class="gallery relicList">${Object.keys(relicData).map(id=>btn('info:'+id,badge(id)+'<span>'+relicData[id][0]+'</span>')).join('')}</div>`:
+    mode==='systems'?systemsFolio():
+    `<div class="gallery">${types.map(t=>btn('tile:'+t,'<span class="card">'+pieces.card({type:t})+'</span>')).join('')}</div>`
+  return ['图鉴',nav+body,true]
+}
+const removePrice=()=>5+state.removals*2
+const craftPrice=()=>6+(state.crafts||0)*2
 function inventory(view){
-  const remove=view==='remove',draw=view==='draw',list=draw?state.draw:state.masterDeck
-  let intro=remove?`<p>选择一张要永久移出的牌。费用 ${removePrice()} 文，至少保留 6 张。</p>`:tabs([...(state.phase==='play'?[['deck:draw','待抽 '+state.draw.length,draw]]:[]),['deck:all','完整牌库 '+state.masterDeck.length,!draw]])
+  const remove=view==='remove',craft=view==='craft',draw=view==='draw',list=draw?state.draw:state.masterDeck
+  let intro=remove?`<p>选择一张要永久移出的牌。费用 ${removePrice()} 文，至少保留 6 张。</p>`:
+    craft?`<p>选择一张牌进行渡口匠作（描金或钤盖匠印）。本次费用 ${craftPrice()} 文，永久生效。</p>`:
+    tabs([...(state.phase==='play'?[['deck:draw','待抽 '+state.draw.length,draw]]:[]),['deck:all','完整牌库 '+state.masterDeck.length,!draw]])
   const rows=[]
-  for(const type of types)for(const gilded of [false,true]){
-    const items=list.filter(t=>t.type===type&&!!t.gilded===gilded)
-    if(!items.length)continue
-    rows.push(btn((remove?'cut:':'card:')+items[0].uid,`<span class="tiny">${pieces.tiny(items[0])}</span><span>${cardName(items[0])}</span><b>× ${items.length}</b>`))
+  const seenGroups=new Map()
+  for(const item of list){
+    const gKey=[item.type,Boolean(item.gilded),item.seal||''].join('|')
+    if(!seenGroups.has(gKey))seenGroups.set(gKey,[])
+    seenGroups.get(gKey).push(item)
   }
-  return [remove?'移走一张': '牌库',intro+`<div class="catalog">${rows.join('')}</div>`+(rows.length?'':'<p>下次抽牌时，弃牌会重新洗入。</p>')+
+  const ordered=[...seenGroups.values()].sort((a,b)=>types.indexOf(a[0].type)-types.indexOf(b[0].type)||Number(a[0].gilded)-Number(b[0].gilded))
+  for(const items of ordered){
+    const sample=items[0]
+    const action=remove?'cut:':craft?'imprint:':'card:'
+    rows.push(btn(action+sample.uid,`<span class="tiny">${pieces.tiny(sample)}</span><span>${cardName(sample)}</span><b>× ${items.length}</b>`))
+  }
+  return [remove?'移走一张':craft?'渡口匠作 · 选牌':'牌库',intro+`<div class="catalog">${rows.join('')}</div>`+(rows.length?'':'<p>下次抽牌时，弃牌会重新洗入。</p>')+
     (state.phase==='play'?`<p class="minorText">手里 ${state.hand.length} 张，弃牌堆 ${state.discard.length} 张。打出和换掉的牌都会进入弃牌堆。待抽的牌按种类列出，不显示顺序。</p>`:''),true]
+}
+function imprintPage(uid){
+  const t=state.masterDeck.find(x=>x.uid===+uid)
+  if(!t)return ['渡口匠作','<p>未找到该牌。</p>']
+  const cost=craftPrice(), afford=state.dust>=cost
+  const opts=[]
+  if(!t.gilded){
+    opts.push(`<div class="craftOpt"><div><strong>点染描金</strong><p>落下或被带动回应时，结算倍率乘 ${format((owns('resonance_gem')?1.75:1.4)+(state.charter==='gilded'?.1:0))}。</p></div>${btn('applycraft:'+t.uid+'-gild','花 '+cost+' 文描金','primary',!afford)}</div>`)
+  }
+  for(const [sk,sInfo] of Object.entries(seals)){
+    if(t.seal===sk)continue
+    opts.push(`<div class="craftOpt"><div><strong>钤盖${sInfo.name}〔${sInfo.short}〕</strong><p>${sInfo.rule}${t.seal?'（替换原有'+seals[t.seal].name+'）':''}</p></div>${btn('applycraft:'+t.uid+'-'+sk,'花 '+cost+' 文钤印','primary',!afford)}</div>`)
+  }
+  return ['匠作 · '+cardName(t),`<div class="sampleTile">${pieces.islet(t)}</div>
+    <p>铜钱 ${state.dust} → ${state.dust-cost} 文。描金与匠印可同时并存于同一张牌。</p>
+    <div class="craftList">${opts.join('')}</div>
+    <div class="choices">${btn('back','返回选牌')}</div>`,true]
 }
 function receipt(p){
   const {r,card}=p
   const rows=[]
   for(const e of r.events){
     const prev=rows.at(-1)
-    if(e.kind==='multAdd'&&!e.countsAsCombo&&!e.relicId&&prev?.e.kind==='base'&&prev.e.countsAsCombo&&prev.e.key===e.key&&e.delta===.3){
+    if(e.kind==='multAdd'&&!e.countsAsCombo&&!e.relicId&&!e.sealId&&!e.charterName&&!e.tideName&&prev?.e.kind==='base'&&prev.e.countsAsCombo&&prev.e.key===e.key&&prev.e.formation===e.formation&&prev.e.spotKind===e.spotKind){
+      prev.text+='，'+describe(e);continue
+    }
+    if(e.kind==='multMul'&&!e.countsAsCombo&&e.formation&&prev?.e.formation===e.formation){
       prev.text+='，'+describe(e);continue
     }
     const name=cause(p,e)
@@ -3879,13 +5110,21 @@ function receipt(p){
 }
 function pageContent(kind,arg){
   switch(kind){
+    case 'charters':return chartersPage()
+    case 'imprint':return imprintPage(arg)
+    case 'spot':{
+      const info=spotTypes[arg]
+      return [info.name,`<p class="emph">${info.rule}</p><p>每关开局时，水面上会自然浮现 2 至 4 处水脉灵眼。将关键地块落在灵眼上可借水势放大收益。</p><div class="choices">${btn('close','知道了','primary')}</div>`]
+    }
     case 'moored':{
-      const playing=arg.phase==='play'
+      const isPlay=arg.phase==='play'
+      const cName=charters[arg.charter||'classic']?.name||'苇湾官渡'
       return ['无尽模式 · 续行',`<div class="sampleTile">${pieces.islet({type:'boat'})}</div>
         ${note('第 '+arg.ante+' 程',arg.route.name+' · '+placeFor(arg.ante))}
-        ${playing?note('当前进度',compact(arg.score)+' / '+compact(arg.target)+' 分，余 '+arg.moves+' 步'):note('渡口','已过关，等待出发')}
+        ${note('启航船契',cName)}
+        ${isPlay?note('当前进度',compact(arg.score)+' / '+compact(arg.target)+' 分，余 '+arg.moves+' 步'):note('渡口','已过关，等待出发')}
         ${note('随船',arg.dust+' 文铜钱，'+arg.relics.length+' 件信物')}
-        <div class="choices">${btn('restart','另起一局')+btn('resume',playing?'继续行程':'回到渡口','primary')}</div>`]
+        <div class="choices">${btn('restart','另起一局')+btn('resume',isPlay?'继续行程':'回到渡口','primary')}</div>`]
     }
     case 'routes':return waterChart(arg==='continue')
     case 'brief':return briefPage()
@@ -3899,20 +5138,20 @@ function pageContent(kind,arg){
         ${btn('motion','减少动态<b>'+(reduced()?'开':'关')+'</b>')}
         ${document.fullscreenEnabled?btn('full',document.fullscreenElement?'退出全屏':'进入全屏'):''}
         ${btn('guide',ico('book')+'怎么玩')+btn('atlas',ico('atlas')+'图鉴')}
+        ${!active?btn('charters',ico('start')+'切换船契'):''}
         ${state.route&&(active||state.won)?btn('pause',ico('start')+'暂存并回标题'):''}
         ${active?btn('end','结束这局…','textLink'):''}
         </div><div class="choices">${btn('close',active?'继续玩':'返回','primary')}</div>`]
     }
     case 'end':return ['结束这局？','<p>这局的牌、铜钱和信物会清空，个人纪录保留。</p><div class="choices">'+btn('close','继续玩','primary')+btn(state.route?'endless':'start','结束并重开')+btn('home','回标题')+'</div>']
     case 'guide':return ['怎么玩',`<div class="guide">
-        <div><span>${pieces.islet({type:'hamlet'})}</span><section><h3>十步之内，攒够目标分</h3><p>先选手牌，指向空格看得分，点击落下。触屏先点一下看分，再点同一格确认。每关可以换两次牌，不耗步。</p></section></div>
-        <div><span>${pieces.islet({type:'field'})}</span><section><h3>让邻居回应</h3><p>把稻田放在另一片稻田旁，牌面 12 分，两格各加 15，共 42 分。村舍喜欢不同的邻居。亮起的岸线表示哪些格会回应。</p></section></div>
-        <div><span>${pieces.islet({type:'monolith',gilded:true})}</span><section><h3>基础分乘倍率</h3><p>每次回应记一次连击。描金牌落下或触发时，倍率乘 1.4。日纹碑赋予的描金只保留到本关结束。</p></section></div>
-        <div><span>${pieces.islet({type:'bridge'})}</span><section><h3>给桥和船留一道水</h3><p>两格之间留一格，架上石桥能接通两岸。乌篷船则要隔着空水看见岸。桑园和织坊能隔空呼应，中间有别的地块也无妨。</p></section></div>
-        <div><span>${pieces.islet({type:'windmill'})}</span><section><h3>乡约与渡口</h3><p>游历八关，每关都有一项可选的乡约。完成后过关另得 4 文铜钱，每剩一步再得 2 文。渡口能买牌、精简牌库，最多带 5 件信物。试着把水车留到几片描金稻田连起来时再放。</p></section></div>
-        <div><span>${badge('compass')}</span><section><h3>无尽模式</h3><p>从标题直接启航，或带着通关的牌库从第九程继续。每程选一条水路，决定开局的两处地块和加分条件。点水路名可回看。${craftText()}</p></section></div></div>
+        <div><span>${pieces.islet({type:'hamlet'})}</span><section><h3>十步落子，择船启航</h3><p>标题页可选四种「船契」流派。局内选手牌指向水格即可预演得分，点击落子（触屏再点确认）。留意水面上的泉眼、浮金与渡桩灵眼。</p></section></div>
+        <div><span>${pieces.islet({type:'field'})}</span><section><h3>邻格回响与空间成景</h3><p>稻田连成 4 格可触发丰收连畴；三格同脉聚成三角触发「三角成景」，围满六邻触发「满庭回响」，五格贯湖触发「长堤贯通」。</p></section></div>
+        <div><span>${pieces.islet({type:'bridge'})}</span><section><h3>石桥合龙，扁舟穿拱</h3><p>石桥不仅接通两岸，先筑单岸后补齐对岸亦会合龙回响；乌篷船更能穿过石桥拱洞远航，带动石桥齐鸣。</p></section></div>
+        <div><span>${pieces.islet({type:'monolith',gilded:true,seal:'echo'})}</span><section><h3>描金乘区与渡口匠印</h3><p>描金牌落下或回应时倍率乘 1.4。在渡口不仅能收下十八种信物与新牌，还能通过「匠作」为爱牌永久描金或钤上回音、招财、流云三印。</p></section></div>
+        <div><span>${pieces.islet({type:'windmill'})}</span><section><h3>水势、乡约与无尽水路</h3><p>八关游历每关各有独特水势与可选乡约（+5 文），每剩一步再得 2 文。无尽模式每程自选水路，第五程起开启「水乡巧作」指数连击。</p></section></div></div>
         <p class="minorText">1–4 选牌　方向键选格　回车放下　R 换牌　M 静音　空格调速　Esc 返回</p>
-        <div class="choices">${btn('atlas','查看图鉴')+btn('close','知道了','primary')}</div>`,true]
+        <div class="choices">${btn('atlas:systems','水局与匠印')+btn('close','知道了','primary')}</div>`,true]
     case 'atlas':return atlas(arg)
     case 'deck':return inventory(arg)
     case 'held':return ['随身信物 · '+state.relics.length+' / 5',`<div class="heldList">${state.relics.map(id=>btn('relic:'+id,badge(id)+'<span>'+relicData[id][0]+'</span><b>›</b>')).join('')}</div>`]
@@ -3927,20 +5166,19 @@ function pageContent(kind,arg){
       const count=state.masterDeck.length
       return [remove?'移走一张'+cardName(t)+'？':cardName(t)+' · 牌面 '+tiles[t.type].base+' 分',
         `<div class="sampleTile">${pieces.islet(t)}</div>${ruleText(t)}
-        ${kind==='tile'?'<p class="minorText">'+(tiles[t.type].count?'起始牌库有 '+tiles[t.type].count+' 张。':'在渡口购入后加入牌库。')+'</p>':''}
+        ${kind==='tile'?'<p class="minorText">'+(tiles[t.type].count?'经典官渡牌库含 '+tiles[t.type].count+' 张。':'可在渡口购入或通过专属船契取得。')+'</p>':''}
         ${remove?`<p>牌库 ${count} → ${count-1} 张，铜钱 ${state.dust} → ${state.dust-removePrice()}。</p><div class="choices">${btn('back','保留')+btn('delete:'+arg,'花 '+removePrice()+' 文移走','primary')}</div>`:''}`]
     }
     case 'reason':return receipt(preview||state.last)
     case 'last':return receipt(state.last)
     case 'stats':return ['本局记录',note('到达关卡',stageName()+' · '+placeFor(state.ante))+
+      note('启航船契',charters[state.charter||'classic'].name)+
       (state.route?note('本程水路',state.route.name)+note('无尽最远',prefs.farthest+' 程'):'')+
       (!state.route||state.completed?note('完成乡约',state.completed+' 次 · '+state.completed*requestBonus+' 文'):'')+
-      note('累计得分',format(state.total))+note('单步最高',state.bestCard+' · '+format(state.best))+note('最长连击',state.longest+' 次')+note('描金',state.gilds+' 次')+note('剩余步数',state.moves)+note('完整牌库',state.masterDeck.length+' 张')+`<div class="heldList">${state.relics.map(id=>btn('info:'+id,badge(id)+relicData[id][0])).join('')}</div>`]
+      note('累计得分',format(state.total))+note('单步最高',(state.bestCard||'—')+' · '+format(state.best))+note('最长连击',state.longest+' 次')+note('描金与匠作',(state.gilds+(state.crafts||0))+' 次')+note('剩余步数',state.moves)+note('完整牌库',state.masterDeck.length+' 张')+`<div class="heldList">${state.relics.map(id=>btn('info:'+id,badge(id)+relicData[id][0])).join('')}</div>`]
   }
 }
 
-
-const removePrice=()=>5+state.removals*2
 let selectedLot=null
 function enterShop(){
   if(state.phase!=='result'||busy||!state.won)return
@@ -3965,7 +5203,8 @@ function shop(){
     <div class="pocket">${state.relics.length?trinkets():'<span>收下的信物会随你到下一关。</span>'}</div>
     </section></div>
     <footer>${btn('refresh',ico('swap')+'换一批 '+dust(state.refresh),'',state.dust<state.refresh)}
-    ${btn('remove','移走一张 '+(state.masterDeck.length<=6?'· 已到下限':dust(removePrice())),'',state.dust<removePrice()||state.masterDeck.length<=6)}
+    ${btn('craft',ico('craft')+'匠作 '+dust(craftPrice()),'',state.dust<craftPrice())}
+    ${btn('remove','移走 '+(state.masterDeck.length<=6?'· 下限':dust(removePrice())),'',state.dust<removePrice()||state.masterDeck.length<=6)}
     ${btn('next',(continuesVoyage()?'无尽 '+n+' · 选水路':'第 '+n+' 关 · '+placeFor(n))+ico('go'),'primary')}</footer>`
   shopNote()
   moor()
@@ -3978,16 +5217,17 @@ function offer(a,id){
 function shopNote(){
   const a=selectedLot&&lot(selectedLot)
   const balance=state.dust-(a?.price||0)
-  const text=full()?'已带 5 件。点随身信物可卖出。':'点一件看看，确认后再付铜钱。'
+  const text=full()?'已带满 5 件信物，点随身信物可卖出；也可点下方「匠作」雕琢牌面。':'点货物查看详情，或用下方「匠作」为牌库描金钤印。'
   const limit=a?.id&&full(),disabled=limit||balance<0
   all('.lot').forEach(e=>e.setAttribute('aria-pressed',e.dataset.do==='offer:'+selectedLot))
   const bill=$('#invoice')
   bill.classList.toggle('picked',!!a)
+  const nextIdx=state.ante%requests.length
   bill.innerHTML=a?`<h3>${a.id?relicData[a.id][0]:cardName(a)}</h3>
     <div class="merch">${a.id?'<p>'+relicData[a.id][3]+'</p>':ruleText(a)}</div>
     ${a.sold?'<p class="paid">已收下。'+(a.id?'点随身信物可查看或卖出。':'这张牌从下关起加入牌库。')+'</p>':btn('buy:'+selectedLot,limit?'已带满，先卖出一件':balance<0?'还差 '+(-balance)+' 文':'花 '+a.price+' 文收下','primary',disabled)+(!disabled?'<small>买后还剩 '+balance+' 文</small>':'')}`:
     `<h3>下站 · ${placeFor(state.ante+1)}</h3><p>目标 ${format(continuesVoyage()?voyageTarget(state.ante+1):targetFor(state.ante+1))} 分</p><p>${text}</p>
-    <p class="minorText">${continuesVoyage()?'下一程可选'+voyageOptions(state.ante+1).map(w=>w.name).join('或')+'。':'下关乡约 · '+requests[state.ante][1]+'。'}卖出信物可拿回一半铜钱，零头舍去。</p>`
+    <p class="minorText">${continuesVoyage()?'下一程可选'+voyageOptions(state.ante+1).map(w=>w.name).join('或')+'。':'下关水势「'+tideFor(state.ante+1).name+'」 · 乡约「'+requests[nextIdx][1]+'」。'}卖出信物可拿回一半铜钱。</p>`
   const mark=document.createElement("div")
   mark.className="billMark"
   mark.innerHTML=a?(a.id?badge(a.id):pieces.tiny(a)):ico("port"+(1+state.ante%8))
@@ -4002,6 +5242,30 @@ function actShop(cmd,arg){
     case 'refresh':
       if(state.dust<state.refresh)return
       state.dust-=state.refresh++;rollShelf();selectedLot=null;sound.ui('shuffle');shop();return
+    case 'craft':
+      if(state.dust>=craftPrice())openPage('deck','craft')
+      return
+    case 'imprint':
+      if(state.dust>=craftPrice())openPage('imprint',arg)
+      return
+    case 'applycraft':{
+      const [uidStr,mod]=arg.split('-')
+      const cardObj=state.masterDeck.find(t=>t.uid===+uidStr)
+      const cost=craftPrice()
+      if(!cardObj||state.dust<cost)return
+      if(mod==='gild'){
+        if(cardObj.gilded)return
+        cardObj.gilded=true;state.gilds++
+      }else if(seals[mod]){
+        if(cardObj.seal===mod)return
+        cardObj.seal=mod
+      }else return
+      state.dust-=cost;state.crafts=(state.crafts||0)+1
+      sound.ui('stamp');closePage(false);shop()
+      flash($('.satchel .between button'))
+      notify('匠作完成：'+cardName(cardObj))
+      return
+    }
     case 'remove':
       if(state.dust>=removePrice()&&state.masterDeck.length>6)openPage('deck','remove')
       return
@@ -4013,7 +5277,7 @@ function actShop(cmd,arg){
       if(a.id){
         if(full()||owns(a.id))return
         state.relics.push(a.id)
-      }else state.masterDeck.push(newCard(a.type,a.gilded))
+      }else state.masterDeck.push(newCard(a.type,a.gilded,a.seal))
       const from=$('[data-do="offer:'+arg+'"]').getBoundingClientRect()
       state.dust-=a.price;a.sold=true;sound.ui('buy');shop()
       const dest=a.id?$('.pocket .trinket:last-child'):$('.satchel .between button')
@@ -4046,7 +5310,6 @@ function actShop(cmd,arg){
   }
 }
 
-
 ;
 function setting(cmd){
   if(cmd==='mute'){
@@ -4074,7 +5337,26 @@ function command(raw){
   if(['speed','motion','ambient','mute'].includes(cmd))return setting(cmd)
   if(busy)return
   switch(cmd){
-    case 'start':return start()
+    case 'start':return start(null,state.pendingCharter||'classic')
+    case 'charters':return openPage('charters',arg,pages.at(-1)?.kind==='charters')
+    case 'pickcharter':
+      if(Object.hasOwn(charters,arg)){
+        state.pendingCharter=arg;syncCharterButton();sound.ui('select')
+        if(modal.open&&pages.at(-1)?.kind==='charters'){pages.at(-1).scroll=$('#page').scrollTop;showPage()}
+      }
+      return
+    case 'sailcharter':
+      if(Object.hasOwn(charters,arg)){
+        state.pendingCharter=arg;syncCharterButton()
+        return start(null,arg)
+      }
+      return
+    case 'routecharter':
+      if(Object.hasOwn(charters,arg)){
+        state.pendingCharter=arg;syncCharterButton();sound.ui('select')
+        if(modal.open&&pages.at(-1)?.kind==='routes'){pages.at(-1).scroll=$('#page').scrollTop;showPage()}
+      }
+      return
     case 'endless':{
       const run=state.phase==='title'&&mooredGame()
       return run?openPage('moored',run):openPage('routes')
@@ -4143,7 +5425,10 @@ boardEl.addEventListener('click',e=>{
   const k=e.target.dataset.key
   if(!k)return
   if(state.board.has(k)){touchKey=null;return openPage('piece',k)}
-  if(state.selected===-1)return notify('先选一张手牌')
+  if(state.selected===-1){
+    if(state.spots?.has(k))return openPage('spot',state.spots.get(k))
+    return notify('先选一张手牌')
+  }
   const touch=['touch','pen'].includes(e.pointerType||(e.detail?handPointer:''))||e.sourceCapabilities?.firesTouchEvents
   if(touch&&touchKey!==k){inspect(k,true);return}
   place(k)
@@ -4187,8 +5472,8 @@ $('#titleArt').addEventListener('click',e=>{
 })
 lake.init($('#lake'))
 pieces.init(boardEl)
+syncCharterButton()
 titleScreen()
-
 
 </script>
 </body></html>
